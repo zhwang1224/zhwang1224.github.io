@@ -11,7 +11,26 @@
   <rights>All rights reserved 2026, Zhengzaishuru</rights>
   <subtitle>关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</subtitle>
   <title>正在输入</title>
-  <updated>2026-11-30T09:11:06.481Z</updated>
+  <updated>2026-12-01T11:30:00.000Z</updated>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="人工智能系统" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="TENT" scheme="https://zhwang1224.github.io/tags/TENT/"/>
+    <category term="大模型推理" scheme="https://zhwang1224.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/"/>
+    <category term="KV Cache" scheme="https://zhwang1224.github.io/tags/KV-Cache/"/>
+    <category term="RDMA" scheme="https://zhwang1224.github.io/tags/RDMA/"/>
+    <category term="负载均衡" scheme="https://zhwang1224.github.io/tags/%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1/"/>
+    <category term="Mooncake" scheme="https://zhwang1224.github.io/tags/Mooncake/"/>
+    <id>https://zhwang1224.github.io/2026/12/01/arXiv2026-TENT/</id>
+    <link href="https://zhwang1224.github.io/2026/12/01/arXiv2026-TENT/"/>
+    <published>2026-12-01T11:30:00.000Z</published>
+    <summary>arXiv 2026 论文 TENT 阅读笔记。Agentic 多轮推理让 KVCache 迁移成为关键路径上的大象流，而 Mooncake TE、NIXL、UCCL 等传输引擎在初始化时就绑定后端和路径，造成互连孤岛、慢网卡拖住整次传输、故障要靠人工恢复。TENT 让应用只声明传输意图，把路径选择推迟到切片时刻：大传输切成 64 KB 起的切片，按遥测估计的完成时间喷洒到各条 rail，直接写入目的偏移，失败后在数据平面内换路重试。SGLang HiCache 测试中吞吐为 Mooncake TE 的 1.36×、P90 TTFT 低 26.4%，单块网卡失效时吞吐下跌不到 50 ms。</summary>
+    <title>TENT：把路径选择推迟到切片时刻的声明式传输引擎</title>
+    <updated>2026-12-01T11:30:00.000Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Zhengzaishuru</name>
@@ -371,26 +390,5 @@
     <summary>LeetCode Hot 100 回溯专题，包括全排列、子集、电话号码的字母组合、组合总和、括号生成、单词搜索、分割回文串与 N 皇后。</summary>
     <title>Algorithm-Hot100-回溯</title>
     <updated>2026-09-23T09:31:19.262Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="算法与数据结构" scheme="https://zhwang1224.github.io/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/"/>
-    <category term="LeetCode Hot 100" scheme="https://zhwang1224.github.io/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/LeetCode-Hot-100/"/>
-    <category term="LeetCode" scheme="https://zhwang1224.github.io/tags/LeetCode/"/>
-    <category term="Hot 100" scheme="https://zhwang1224.github.io/tags/Hot-100/"/>
-    <category term="图论" scheme="https://zhwang1224.github.io/tags/%E5%9B%BE%E8%AE%BA/"/>
-    <category term="深度优先搜索" scheme="https://zhwang1224.github.io/tags/%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2/"/>
-    <category term="广度优先搜索" scheme="https://zhwang1224.github.io/tags/%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2/"/>
-    <category term="拓扑排序" scheme="https://zhwang1224.github.io/tags/%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F/"/>
-    <category term="Trie" scheme="https://zhwang1224.github.io/tags/Trie/"/>
-    <category term="C++" scheme="https://zhwang1224.github.io/tags/C/"/>
-    <id>https://zhwang1224.github.io/2026/09/22/Algorithm-Hot100-%E5%9B%BE%E8%AE%BA/</id>
-    <link href="https://zhwang1224.github.io/2026/09/22/Algorithm-Hot100-%E5%9B%BE%E8%AE%BA/"/>
-    <published>2026-09-22T13:38:01.000Z</published>
-    <summary>LeetCode Hot 100 图论专题，包括岛屿数量、腐烂的橘子、课程表与实现 Trie（前缀树）。</summary>
-    <title>Algorithm-Hot100-图论</title>
-    <updated>2026-09-22T13:40:35.856Z</updated>
   </entry>
 </feed>
