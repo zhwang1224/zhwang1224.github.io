@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+  <meta name="google-site-verification" content="XG3HmIK5QiKsfVuddzIfCazbDqtb6x00NM3uYyjIJBc">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"zhwang1224.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.25.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12,"onmobile":true},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null,"show_result":false},"fold":{"enable":false,"height":500},"language":true,"highlight_theme":"normal"},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":true,"pangu":true,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="HiPINEB 2018 论文 Analysis and Improvement of Valiant Routing in Low-Diameter Networks 阅读笔记。Valiant 在全网范围内随机选中间交换机，对组内流量来说是白白出组再回来；选定之后如果通往中间节点的端口被堵住，包只能在注入队列里等。论文提出 Restricted Valiant（源和目的在同一分区时只在分区内随机">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Valiant 路由的分析与改进：受限随机化与中间节点重算">
+<meta property="og:url" content="https://zhwang1224.github.io/2026/12/02/HiPINEB2018-ValiantRouting/index.html">
+<meta property="og:site_name" content="正在输入">
+<meta property="og:description" content="HiPINEB 2018 论文 Analysis and Improvement of Valiant Routing in Low-Diameter Networks 阅读笔记。Valiant 在全网范围内随机选中间交换机，对组内流量来说是白白出组再回来；选定之后如果通往中间节点的端口被堵住，包只能在注入队列里等。论文提出 Restricted Valiant（源和目的在同一分区时只在分区内随机">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zhwang1224.github.io/images/HiPINEB2018-ValiantRouting/fig-01.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/HiPINEB2018-ValiantRouting/fig-02.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/HiPINEB2018-ValiantRouting/fig-03.png">
+<meta property="article:published_time" content="2026-12-02T15:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-02T15:00:00.000Z">
+<meta property="article:author" content="Zhengzaishuru">
+<meta property="article:tag" content="Dragonfly">
+<meta property="article:tag" content="HiPINEB 2018">
+<meta property="article:tag" content="Valiant 路由">
+<meta property="article:tag" content="论文阅读">
+<meta property="article:tag" content="负载均衡">
+<meta property="article:tag" content="路由算法">
+<meta property="article:tag" content="非最短路径路由">
+<meta property="article:tag" content="高性能计算">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://zhwang1224.github.io/images/HiPINEB2018-ValiantRouting/fig-01.png">
+
+
+<link rel="canonical" href="https://zhwang1224.github.io/2026/12/02/HiPINEB2018-ValiantRouting/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://zhwang1224.github.io/2026/12/02/HiPINEB2018-ValiantRouting/","path":"2026/12/02/HiPINEB2018-ValiantRouting/","title":"Valiant 路由的分析与改进：受限随机化与中间节点重算"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Valiant 路由的分析与改进：受限随机化与中间节点重算 | 正在输入</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/7.2.0/pangu.umd.js" integrity="sha256-JnmRRnJK7DC6RQJbAJb6AXOM9OmWzS6z8eYultk/48Y=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"forest","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+
+
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quicklink/3.0.1/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://zhwang1224.github.io/2026/12/02/HiPINEB2018-ValiantRouting/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+<link rel="stylesheet" href="/css/graph-view.css">
+<style>
+  /* 语言切换：中文站隐藏“简体中文”，英文站隐藏“English” */
+  html[lang="zh-CN"] .menu-item-lang-zh { display: none; }
+  html[lang="en"] .menu-item-lang-en { display: none; }
+</style>
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="正在输入" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">正在输入</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-blog"><a href="/blog/" rel="section"><i class="fa fa-pencil-alt fa-fw"></i>博客</a></li><li class="menu-item menu-item-graph"><a href="/graph/" rel="section"><i class="fa fa-diagram-project fa-fw"></i>图谱</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-statistics"><a href="/stat/" rel="section"><i class="fa fa-chart-bar fa-fw"></i>访问统计</a></li><li class="menu-item menu-item-photography"><a href="/photography/" rel="section"><i class="fa fa-camera fa-fw"></i>摄影</a></li><li class="menu-item menu-item-lang-zh"><a href="/" rel="section"><i class="fa fa-globe fa-fw"></i>简体中文</a></li><li class="menu-item menu-item-lang-en"><a href="/en/" rel="section"><i class="fa fa-globe fa-fw"></i>English</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#Valiant-%E8%B7%AF%E7%94%B1%E7%9A%84%E5%88%86%E6%9E%90%E4%B8%8E%E6%94%B9%E8%BF%9B%EF%BC%9A%E5%8F%97%E9%99%90%E9%9A%8F%E6%9C%BA%E5%8C%96%E4%B8%8E%E4%B8%AD%E9%97%B4%E8%8A%82%E7%82%B9%E9%87%8D%E7%AE%97"><span class="nav-number">1.</span> <span class="nav-text">Valiant 路由的分析与改进：受限随机化与中间节点重算</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%B9%8B%E5%89%8D%E7%9A%84%E9%97%AE%E9%A2%98"><span class="nav-number">1.1.</span> <span class="nav-text">1. 之前的问题</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E8%AE%BE%E8%AE%A1"><span class="nav-number">1.2.</span> <span class="nav-text">2. 设计</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C"><span class="nav-number">1.3.</span> <span class="nav-text">3. 实验结果</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%90%AF%E5%8F%91"><span class="nav-number">1.4.</span> <span class="nav-text">4. 启发</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="nav-number">1.5.</span> <span class="nav-text">参考资料</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Zhengzaishuru"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">Zhengzaishuru</p>
+  <div class="site-description" itemprop="description">关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">112</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">36</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">438</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://www.nudt.edu.cn/" title="NUDT → https:&#x2F;&#x2F;www.nudt.edu.cn&#x2F;" rel="noopener me" target="_blank"><i class="fa fa-university fa-fw"></i>NUDT</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://github.com/zhwang1224" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;zhwang1224" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://orcid.org/0009-0006-4936-0025" title="ORCID → https:&#x2F;&#x2F;orcid.org&#x2F;0009-0006-4936-0025" rel="noopener me" target="_blank"><i class="fab fa-orcid fa-fw"></i>ORCID</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+        <div class="sidebar-inner sidebar-post-related">
+          <div class="animated">
+              <div class="links-of-blogroll-title"><i class="fa fa-signs-post fa-fw"></i>
+    相关文章
+  </div>
+  <ul class="popular-posts">
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/TACO2025-LIA/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      LIA：用流量计数器判断非最短路径何时可以缩短
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/SC2019-T-UGAL/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      T-UGAL：按拓扑定制 UGAL 的非最短候选路径
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/JPDC2019-ACOR/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      ACOR：默认走短的非最短路径，注入受阻时再加长
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/ICS2024-EnhancedUGAL/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      Enhanced UGAL：给最短路径的时延估计补上一个竞争项
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/TMSCS2018-TPR/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      TPR：先判断流量模式，再决定 UGAL 偏向哪一边
+      </a>
+    </li>
+  </ul>
+
+          </div>
+        </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://zhwang1224.github.io/2026/12/02/HiPINEB2018-ValiantRouting/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="Zhengzaishuru">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="正在输入">
+      <meta itemprop="description" content="关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Valiant 路由的分析与改进：受限随机化与中间节点重算 | 正在输入">
+      <meta itemprop="description" content="HiPINEB 2018 论文 Analysis and Improvement of Valiant Routing in Low-Diameter Networks 阅读笔记。Valiant 在全网范围内随机选中间交换机，对组内流量来说是白白出组再回来；选定之后如果通往中间节点的端口被堵住，包只能在注入队列里等。论文提出 Restricted Valiant（源和目的在同一分区时只在分区内随机）和注入时重算中间节点两项改进：组内对抗性流量下吞吐从不足 50% 提高到接近 100%，时延降低 69.9%；重算使时延再降最多 11.4%。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Valiant 路由的分析与改进：受限随机化与中间节点重算
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-02 23:00:00" itemprop="dateCreated datePublished" datetime="2026-12-02T23:00:00+08:00">2026-12-02</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">计算机体系结构</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/" itemprop="url" rel="index"><span itemprop="name">互连网络</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>7 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">HiPINEB 2018 论文 Analysis and Improvement of Valiant Routing in Low-Diameter Networks 阅读笔记。Valiant 在全网范围内随机选中间交换机，对组内流量来说是白白出组再回来；选定之后如果通往中间节点的端口被堵住，包只能在注入队列里等。论文提出 Restricted Valiant（源和目的在同一分区时只在分区内随机）和注入时重算中间节点两项改进：组内对抗性流量下吞吐从不足 50% 提高到接近 100%，时延降低 69.9%；重算使时延再降最多 11.4%。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>Valiant 路由把每个包先送到一个随机的中间交换机，再从那里走最短路径到目的地。它在低直径网络里有双重身份：既是对抗性流量下的无感知（oblivious）路由基线，也是 UGAL、PB、PAR、OFAR 这些自适应路由生成非最短路径的方式。这篇 HiPINEB 2018 的论文（Cantabria 大学）回头审视了 Valiant 本身，指出“怎么选中间交换机”有两处可以改进。</p>
+<p>第一，中间交换机在全网范围内随机选。源和目的在同一个组时，包会先离开本组、再绕回来，路径变长，对避免拥塞却没有帮助。<strong>Restricted Valiant（RVAL）</strong> 在这种情况下只在本组内选中间交换机。第二，中间交换机一旦选定就不再改变，通往它的输出端口暂时被堵住时，包只能在注入队列的队头等待。<strong>带重算的 Valiant（VAL-Recomp）</strong> 在这种时候重新随机选一个。在 5,256 节点的 Dragonfly 上，RVAL 把组内对抗性流量的吞吐从不到 50% 提高到接近 100%，30% 负载下时延降低 69.9%；重算使时延再降最多 11.4%，吞吐提高最多 5.9%。</p>
+<span id="more"></span>
+
+<h1 id="Valiant-路由的分析与改进：受限随机化与中间节点重算"><a href="#Valiant-路由的分析与改进：受限随机化与中间节点重算" class="headerlink" title="Valiant 路由的分析与改进：受限随机化与中间节点重算"></a>Valiant 路由的分析与改进：受限随机化与中间节点重算</h1><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标题</td>
+<td>Analysis and Improvement of Valiant Routing in Low-Diameter Networks</td>
+</tr>
+<tr>
+<td>作者</td>
+<td>Mariano Benito、Pablo Fuentes、Enrique Vallejo、Ramón Beivide</td>
+</tr>
+<tr>
+<td>机构</td>
+<td>University of Cantabria、Recore Systems BV</td>
+</tr>
+<tr>
+<td>会议</td>
+<td>HiPINEB 2018（IEEE 4th International Workshop on High-Performance Interconnection Networks in the Exascale and Big-Data Era）</td>
+</tr>
+<tr>
+<td>原文</td>
+<td><a target="_blank" rel="noopener" href="https://doi.org/10.1109/HiPINEB.2018.00009">DOI: 10.1109&#x2F;HiPINEB.2018.00009</a></td>
+</tr>
+</tbody></table>
+<h2 id="1-之前的问题"><a href="#1-之前的问题" class="headerlink" title="1. 之前的问题"></a>1. 之前的问题</h2><p>Valiant 最初是为超立方体提出的：阶段 A 把包送到随机选的交换机，阶段 B 再送到目的地，任何置换流量都被变成两段均匀流量，代价是最长路径翻倍。它后来被用到 Flattened Butterfly、HyperX、Dragonfly、Slim Fly 等拓扑上。论文指出两个问题。</p>
+<p><strong>局部流量被不必要地送出分区。</strong> 网络有层次结构（Dragonfly、多级 fat-tree）或由多个正交维度构成（HyperX）时，如果源和目的在同一个分区里，在全网范围内选中间交换机就意味着离开这个分区再回来。Yébenes 等人在 Slim Fly 上把“包两次经过同一台交换机”称为 turn-around 问题；这里的情况更一般，前后两段路径不一定重叠，但同样没有必要地长。组内的病态拥塞确实存在，例如一台交换机上的所有节点都与下一台交换机上的节点通信（stencil 类负载中观察到过），所以绕行是需要的，只是不需要绕到别的组去。</p>
+<p><strong>选定的路径被堵住时只能等。</strong> Valiant 完全无感知：中间节点随机选，与网络状态无关。瞬时拥塞会让通往中间节点的输出端口暂时不可用，造成注入处的队头阻塞。</p>
+<h2 id="2-设计"><a href="#2-设计" class="headerlink" title="2. 设计"></a>2. 设计</h2><p><strong>Restricted Valiant（RVAL）。</strong> 源和目的在同一个分区时，只在这个分区内随机选中间交换机；否则与原始 Valiant 相同。分区怎么划取决于拓扑：Dragonfly 中是组；Flattened Butterfly 中，源和目的在同一行（或同一列，或一般地，在同一个维度子集内）时，只在这一行内选。</p>
+<p><img data-src="/images/HiPINEB2018-ValiantRouting/fig-01.png" alt="图 1：MIN、VAL 与 RVAL 的路径示例"></p>
+<p>图 1：(a) Dragonfly 中源 S 和目的 D 在同一个组，VAL 选到了别的组里的中间节点 I，RVAL 只在本组内选；(b) Flattened Butterfly 中 S 和 D 在同一行的情形。</p>
+<p><strong>带重算的 Valiant（VAL-Recomp）。</strong> 包在源路由器上照常随机选一个中间交换机。当它到达注入缓冲的队头、所需的输出端口被堵住时，就重新随机选一个中间交换机，覆盖原来的选择；这个过程可以重复多次，直到包被注入。包一旦进入网络，中间节点就不再改变。与 RVAL 结合时（RVAL-Recomp），重算只在允许的范围内进行。</p>
+<p>加上重算之后，路由不再是无感知的，因为中间节点依赖于网络状态。按照已有的分类，它属于 <strong>自适应但对拥塞无感知</strong>（adaptive but congestion-oblivious）：决策依据是输出端口当前是否可用，而不是对拥塞程度的估计。</p>
+<h2 id="3-实验结果"><a href="#3-实验结果" class="headerlink" title="3. 实验结果"></a>3. 实验结果</h2><p>仿真使用 FOGSim，Dragonfly 的参数为 p &#x3D; 6、a &#x3D; 12、h &#x3D; 6，共 73 个组、5,256 个节点，链路 40 Gbps，包长 1,000 字节。流量模式包括均匀（UN）、对抗性（ADV，发往下一个组）、组内对抗性（ADV-Local，发往同组的下一台交换机）、热区（HOT，25% 的流量发往前 12.5% 的端点）和随机置换（PERM）。</p>
+<p><img data-src="/images/HiPINEB2018-ValiantRouting/fig-02.png" alt="图 2：MIN、VAL、RVAL 在不同流量下的时延和吞吐"></p>
+<p>图 2：上排为平均包时延，下排为吞吐。只有 (b) ADV-Local 中 VAL 和 RVAL 有明显差别。</p>
+<p><strong>RVAL。</strong> ADV-Local 下，最短路由被相邻交换机之间的一条本地链路卡住，只能送出 1&#x2F;p &#x3D; 16.6% 的流量；VAL 避开了这个瓶颈，但每个包多走两跳全局链路，吞吐不到 50%，时延也高得多；RVAL 的吞吐接近 100%，30% 负载下时延比 VAL 低 69.9%。UN、HOT、PERM 下组内流量占比很小，两者几乎没有差别。RVAL 在所有测试的流量下都不差于 VAL。</p>
+<p>HOT 的结果值得注意。最短路由下热区的链路把吞吐限制在 12.5&#x2F;(25 + 0.125 × 75) &#x3D; 36.36%；VAL 下热区还要额外承担 12.5% 的绕行中转流量，上限降到 26.6%，而且拥塞树被铺得更宽。Valiant 对端点拥塞没有帮助，反而更糟。</p>
+<p><img data-src="/images/HiPINEB2018-ValiantRouting/fig-03.png" alt="图 3：RVAL 加上重算前后的时延和吞吐"></p>
+<p>图 3：上排为饱和前的平均包时延，下排为吞吐。</p>
+<p><strong>重算。</strong> 各种流量下饱和前的时延都有改善，因为被堵住的包换了一条路径更早地注入。ADV 流量、40% 负载下时延降低 11.4%；UN 和 ADV 下吞吐提高 4.3%–5.9%，饱和后的曲线也更平。PERM 是例外：重算后饱和点之后的吞吐明显下跌。作者的推测是注入得更多导致拥塞加重，需要拥塞控制来配合，而仿真里没有。</p>
+<p><strong>多个注入缓冲。</strong> 增加注入缓冲的数量总体上会降低吞吐。只有一个注入缓冲时，队头阻塞间接地限制了注入速率；把它消除掉，网络里的拥塞反而更严重。重算可以缓解这种下降。</p>
+<h2 id="4-启发"><a href="#4-启发" class="headerlink" title="4. 启发"></a>4. 启发</h2><ul>
+<li><strong>随机化的范围应当与流量的范围匹配。</strong> Valiant 的目的是把流量摊到足够多的链路上，范围选得比需要的大，只会增加路径长度。HyperX 上的 DAL 只在有偏移的维度上绕行，是同一个思路。做超节点或多层拓扑的路由时，“在哪一层随机化”应当按流量的层次来定。</li>
+<li><strong>改进 Valiant 就是在改进所有以它为基础的自适应路由。</strong> 自适应算法里“非最短路径怎么生成”通常被当成既定的部分，这篇论文说明其中还有空间。重算引出的“自适应但对拥塞无感知”这一类别，在作者之后的 <a href="/2026/12/02/JPDC2019-ACOR/">ACOR</a> 中成了主题。</li>
+<li><strong>注入得更快不等于吞吐更高。</strong> 重算和多注入缓冲都是在消除注入处的队头阻塞，而这种阻塞恰好起着隐式拥塞控制的作用。<a href="/2026/12/02/ICPP2012-OFAR/">OFAR</a> 在资源减少时出现的吞吐下跌是同一类现象：路由越灵活，越需要有拥塞控制兜底。</li>
+<li><strong>绕行解决不了端点拥塞。</strong> HOT 流量下 Valiant 的上限比最短路由还低，把流量散开只是把拥塞树铺得更宽。</li>
+</ul>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li>Mariano Benito, Pablo Fuentes, Enrique Vallejo, Ramón Beivide. <strong>Analysis and Improvement of Valiant Routing in Low-Diameter Networks.</strong> HiPINEB 2018. <a target="_blank" rel="noopener" href="https://doi.org/10.1109/HiPINEB.2018.00009">DOI: 10.1109&#x2F;HiPINEB.2018.00009</a></li>
+<li>L. G. Valiant. <strong>A Scheme for Fast Parallel Communication.</strong> SIAM Journal on Computing, 1982.</li>
+<li>本站笔记：<a href="/2024/04/20/Dragonfly%E6%8B%93%E6%89%91/">Dragonfly 拓扑</a>、<a href="/2026/12/02/HPCA2015-FarEndCongestion/">远端拥塞（HPCA 2015）</a>（其中的 VALg 与 VALn）、<a href="/2026/12/02/JPDC2019-ACOR/">ACOR（JPDC 2019）</a>、<a href="/2026/12/02/TACO2025-LIA/">LIA（TACO 2025）</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="followme">
+  <span>欢迎关注我的其它发布渠道</span>
+
+  <div class="social-list">
+
+      <div class="social-item">
+          <a target="_blank" class="social-link" href="/atom.xml">
+            <span class="icon">
+              <i class="fa fa-rss"></i>
+            </span>
+
+            <span class="label">RSS</span>
+          </a>
+      </div>
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/" rel="tag"># 论文阅读</a>
+              <a href="/tags/HiPINEB-2018/" rel="tag"># HiPINEB 2018</a>
+              <a href="/tags/Valiant-%E8%B7%AF%E7%94%B1/" rel="tag"># Valiant 路由</a>
+              <a href="/tags/Dragonfly/" rel="tag"># Dragonfly</a>
+              <a href="/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/" rel="tag"># 非最短路径路由</a>
+              <a href="/tags/%E8%B7%AF%E7%94%B1%E7%AE%97%E6%B3%95/" rel="tag"># 路由算法</a>
+              <a href="/tags/%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1/" rel="tag"># 负载均衡</a>
+              <a href="/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/" rel="tag"># 高性能计算</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/02/IPDPS2015-ContentionBasedRouting/" rel="prev" title="基于竞争的非最短自适应路由：用需求而不是队列占用触发绕行">
+                  <i class="fa fa-angle-left"></i> 基于竞争的非最短自适应路由：用需求而不是队列占用触发绕行
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/02/TMSCS2018-TPR/" rel="next" title="TPR：先判断流量模式，再决定 UGAL 偏向哪一边">
+                  TPR：先判断流量模式，再决定 UGAL 偏向哪一边 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Zhengzaishuru</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"zhwang1224/zhwang1224.github.io","issue_term":"pathname","theme":"preferred-color-scheme"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+<div class="knowledge-graph knowledge-graph-sidebar" hidden data-data-url="/graph/data.json">
+  <div class="knowledge-graph-header">
+    <h3 class="sidebar-graph-title"></h3>
+  </div>
+  <div class="knowledge-graph-outer knowledge-graph-outer-sidebar">
+    <div class="graph-container" data-mode="local" data-depth="1" role="img"></div>
+    <button type="button" class="graph-global-btn" aria-label="Open global graph">
+      <svg viewBox="0 0 55 55" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+          s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+          c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+          C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+          c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+          v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+          s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+          C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<div class="graph-global-overlay" hidden>
+  <div class="graph-global-panel" role="dialog" aria-modal="true" aria-labelledby="graph-global-title">
+    <div class="graph-global-toolbar">
+      <h2 id="graph-global-title" class="graph-global-title"></h2>
+      <label class="graph-search">
+        <span class="sr-only"></span>
+        <input type="search" class="graph-search-input" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-tags" checked> <span data-i18n="tags"></span></label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-cats" checked> <span data-i18n="cats"></span></label>
+      <button type="button" class="graph-global-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="graph-container graph-container-global" data-mode="global" data-depth="-1" data-data-url="/graph/data.json" role="img"></div>
+    <div class="graph-zoom-btns">
+      <button type="button" class="graph-zoom-in" aria-label="+">+</button>
+      <button type="button" class="graph-zoom-out" aria-label="-">-</button>
+    </div>
+  </div>
+</div>
+<script src="/js/graph-view.js" defer></script>
+<img src="https://mapmyvisitors.com/map.png?d=0z6rM8EvlBeylymKmr4PTVB4GhLbl_qNPKISkqFFJGg&amp;cl=ffffff" width="1" height="1" alt="" decoding="async" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);border:0;pointer-events:none">
+
+</body>
+</html>

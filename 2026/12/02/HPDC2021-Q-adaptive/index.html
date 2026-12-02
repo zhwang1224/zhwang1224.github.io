@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+  <meta name="google-site-verification" content="XG3HmIK5QiKsfVuddzIfCazbDqtb6x00NM3uYyjIJBc">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"zhwang1224.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.25.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12,"onmobile":true},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null,"show_result":false},"fold":{"enable":false,"height":500},"language":true,"highlight_theme":"normal"},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":true,"pangu":true,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="HPDC 2021 论文 Q-adaptive 阅读笔记。UGAL、PAR 用本地队列占用估计整条路径的拥塞，看不到几跳之外的情况。Q-adaptive 把每台路由器当作独立的强化学习智能体，用一张按“目的组 × 源节点”索引的两级 Q 表记录从各端口送达的预计时间，只在源路由器和第一台中间组路由器上做决策，保证 5 跳内送达；Q 值用正负两个学习率更新。在 1,056 节点的 Dragonfly">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Q-adaptive：让每台路由器用 Q 表自己学会在 Dragonfly 上选路">
+<meta property="og:url" content="https://zhwang1224.github.io/2026/12/02/HPDC2021-Q-adaptive/index.html">
+<meta property="og:site_name" content="正在输入">
+<meta property="og:description" content="HPDC 2021 论文 Q-adaptive 阅读笔记。UGAL、PAR 用本地队列占用估计整条路径的拥塞，看不到几跳之外的情况。Q-adaptive 把每台路由器当作独立的强化学习智能体，用一张按“目的组 × 源节点”索引的两级 Q 表记录从各端口送达的预计时间，只在源路由器和第一台中间组路由器上做决策，保证 5 跳内送达；Q 值用正负两个学习率更新。在 1,056 节点的 Dragonfly">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zhwang1224.github.io/images/HPDC2021-Q-adaptive/fig-01.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/HPDC2021-Q-adaptive/fig-04.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/HPDC2021-Q-adaptive/fig-05.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/HPDC2021-Q-adaptive/fig-07.png">
+<meta property="article:published_time" content="2026-12-02T15:25:00.000Z">
+<meta property="article:modified_time" content="2026-12-02T15:25:00.000Z">
+<meta property="article:author" content="Zhengzaishuru">
+<meta property="article:tag" content="Dragonfly">
+<meta property="article:tag" content="HPDC 2021">
+<meta property="article:tag" content="Q-adaptive">
+<meta property="article:tag" content="强化学习">
+<meta property="article:tag" content="拥塞感知">
+<meta property="article:tag" content="自适应路由">
+<meta property="article:tag" content="论文阅读">
+<meta property="article:tag" content="高性能计算">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://zhwang1224.github.io/images/HPDC2021-Q-adaptive/fig-01.png">
+
+
+<link rel="canonical" href="https://zhwang1224.github.io/2026/12/02/HPDC2021-Q-adaptive/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://zhwang1224.github.io/2026/12/02/HPDC2021-Q-adaptive/","path":"2026/12/02/HPDC2021-Q-adaptive/","title":"Q-adaptive：让每台路由器用 Q 表自己学会在 Dragonfly 上选路"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Q-adaptive：让每台路由器用 Q 表自己学会在 Dragonfly 上选路 | 正在输入</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/7.2.0/pangu.umd.js" integrity="sha256-JnmRRnJK7DC6RQJbAJb6AXOM9OmWzS6z8eYultk/48Y=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"forest","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+
+
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quicklink/3.0.1/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://zhwang1224.github.io/2026/12/02/HPDC2021-Q-adaptive/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+<link rel="stylesheet" href="/css/graph-view.css">
+<style>
+  /* 语言切换：中文站隐藏“简体中文”，英文站隐藏“English” */
+  html[lang="zh-CN"] .menu-item-lang-zh { display: none; }
+  html[lang="en"] .menu-item-lang-en { display: none; }
+</style>
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="正在输入" type="application/atom+xml">
+<style>mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+}
+
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax="SVG"][justify="left"] {
+  text-align: left;
+}
+
+mjx-container[jax="SVG"][justify="right"] {
+  text-align: right;
+}
+
+g[data-mml-node="merror"] > g {
+  fill: red;
+  stroke: red;
+}
+
+g[data-mml-node="merror"] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+g[data-mml-node="mtable"] > line[data-line] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > rect[data-frame] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+g[data-mml-node="mtable"] > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0,140;
+}
+
+g[data-mml-node="mtable"] > svg {
+  overflow: visible;
+}
+
+[jax="SVG"] mjx-tool {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+[jax="SVG"] mjx-tool > mjx-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+mjx-tool > mjx-tip {
+  display: inline-block;
+  padding: .2em;
+  border: 1px solid #888;
+  font-size: 70%;
+  background-color: #F8F8F8;
+  color: black;
+  box-shadow: 2px 2px 5px #AAAAAA;
+}
+
+g[data-mml-node="maction"][data-toggle] {
+  cursor: pointer;
+}
+
+mjx-status {
+  display: block;
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  min-width: 25%;
+  padding: .2em .4em;
+  border: 1px solid #888;
+  font-size: 90%;
+  background-color: #F8F8F8;
+  color: black;
+}
+
+foreignObject[data-mjx-xml] {
+  font-family: initial;
+  line-height: normal;
+  overflow: visible;
+}
+
+.MathJax path {
+  stroke-width: 3;
+}
+
+mjx-container[display="true"] {
+  overflow: auto hidden;
+}
+
+mjx-container[display="true"] + br {
+  display: none;
+}
+</style></head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">正在输入</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-blog"><a href="/blog/" rel="section"><i class="fa fa-pencil-alt fa-fw"></i>博客</a></li><li class="menu-item menu-item-graph"><a href="/graph/" rel="section"><i class="fa fa-diagram-project fa-fw"></i>图谱</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-statistics"><a href="/stat/" rel="section"><i class="fa fa-chart-bar fa-fw"></i>访问统计</a></li><li class="menu-item menu-item-photography"><a href="/photography/" rel="section"><i class="fa fa-camera fa-fw"></i>摄影</a></li><li class="menu-item menu-item-lang-zh"><a href="/" rel="section"><i class="fa fa-globe fa-fw"></i>简体中文</a></li><li class="menu-item menu-item-lang-en"><a href="/en/" rel="section"><i class="fa fa-globe fa-fw"></i>English</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#Q-adaptive%EF%BC%9A%E8%AE%A9%E6%AF%8F%E5%8F%B0%E8%B7%AF%E7%94%B1%E5%99%A8%E7%94%A8-Q-%E8%A1%A8%E8%87%AA%E5%B7%B1%E5%AD%A6%E4%BC%9A%E5%9C%A8-Dragonfly-%E4%B8%8A%E9%80%89%E8%B7%AF"><span class="nav-number">1.</span> <span class="nav-text">Q-adaptive：让每台路由器用 Q 表自己学会在 Dragonfly 上选路</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%B9%8B%E5%89%8D%E7%9A%84%E9%97%AE%E9%A2%98"><span class="nav-number">1.1.</span> <span class="nav-text">1. 之前的问题</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E8%AE%BE%E8%AE%A1"><span class="nav-number">1.2.</span> <span class="nav-text">2. 设计</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C"><span class="nav-number">1.3.</span> <span class="nav-text">3. 实验结果</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%90%AF%E5%8F%91"><span class="nav-number">1.4.</span> <span class="nav-text">4. 启发</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="nav-number">1.5.</span> <span class="nav-text">参考资料</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Zhengzaishuru"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">Zhengzaishuru</p>
+  <div class="site-description" itemprop="description">关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">112</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">36</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">438</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://www.nudt.edu.cn/" title="NUDT → https:&#x2F;&#x2F;www.nudt.edu.cn&#x2F;" rel="noopener me" target="_blank"><i class="fa fa-university fa-fw"></i>NUDT</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://github.com/zhwang1224" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;zhwang1224" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://orcid.org/0009-0006-4936-0025" title="ORCID → https:&#x2F;&#x2F;orcid.org&#x2F;0009-0006-4936-0025" rel="noopener me" target="_blank"><i class="fab fa-orcid fa-fw"></i>ORCID</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+        <div class="sidebar-inner sidebar-post-related">
+          <div class="animated">
+              <div class="links-of-blogroll-title"><i class="fa fa-signs-post fa-fw"></i>
+    相关文章
+  </div>
+  <ul class="popular-posts">
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/SC2022-WorkloadInterference/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      Dragonfly 上的作业间干扰：智能路由能缓解多少
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/ICS2024-EnhancedUGAL/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      Enhanced UGAL：给最短路径的时延估计补上一个竞争项
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/ISCA2022-DGB/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      DGB：用梯度下降在线调整 UGAL 的偏置
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/IPDPS2015-ContentionBasedRouting/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      基于竞争的非最短自适应路由：用需求而不是队列占用触发绕行
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/HPCA2015-FarEndCongestion/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      远端拥塞：长链路上的幻象拥塞与瞬时拥塞
+      </a>
+    </li>
+  </ul>
+
+          </div>
+        </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://zhwang1224.github.io/2026/12/02/HPDC2021-Q-adaptive/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="Zhengzaishuru">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="正在输入">
+      <meta itemprop="description" content="关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Q-adaptive：让每台路由器用 Q 表自己学会在 Dragonfly 上选路 | 正在输入">
+      <meta itemprop="description" content="HPDC 2021 论文 Q-adaptive 阅读笔记。UGAL、PAR 用本地队列占用估计整条路径的拥塞，看不到几跳之外的情况。Q-adaptive 把每台路由器当作独立的强化学习智能体，用一张按“目的组 × 源节点”索引的两级 Q 表记录从各端口送达的预计时间，只在源路由器和第一台中间组路由器上做决策，保证 5 跳内送达；Q 值用正负两个学习率更新。在 1,056 节点的 Dragonfly 上吞吐最多提高 10.5%，平均时延最多降低到 1&#x2F;5.2，ADV+1 下甚至超过 VALn。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Q-adaptive：让每台路由器用 Q 表自己学会在 Dragonfly 上选路
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-02 23:25:00" itemprop="dateCreated datePublished" datetime="2026-12-02T23:25:00+08:00">2026-12-02</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">计算机体系结构</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/" itemprop="url" rel="index"><span itemprop="name">互连网络</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>11 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">HPDC 2021 论文 Q-adaptive 阅读笔记。UGAL、PAR 用本地队列占用估计整条路径的拥塞，看不到几跳之外的情况。Q-adaptive 把每台路由器当作独立的强化学习智能体，用一张按“目的组 × 源节点”索引的两级 Q 表记录从各端口送达的预计时间，只在源路由器和第一台中间组路由器上做决策，保证 5 跳内送达；Q 值用正负两个学习率更新。在 1,056 节点的 Dragonfly 上吞吐最多提高 10.5%，平均时延最多降低到 1/5.2，ADV+1 下甚至超过 VALn。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>Q-adaptive（HPDC 2021，伊利诺伊理工学院）把强化学习用到了 Dragonfly 的路由上。UGAL 和 PAR 靠本地输出队列的占用估计整条路径的拥塞，这只能反映近端的情况，对下游几跳之外的拥塞无能为力。此前的改进都是设计更好的启发式信号，这篇论文换了一条路：让路由器从包的实际送达时间里 <strong>学</strong> 出每个端口通向每个目的地要多久，直接按学到的时间选路。</p>
+<p>做法是多智能体的表格型 Q-learning。每台路由器是一个独立的智能体，维护一张 Q 表，相邻路由器之间只回传一个 Q 值和一跳的耗时，没有任何全网共享的信息。1993 年的 Q-routing 就是这个思路，但直接搬到 Dragonfly 上不可行：路径长度不受限会造成活锁和死锁，Q 表随路由器数量线性增长，不常访问的表项会过时。Q-adaptive 做了三处改造：按“目的组 × 源节点”索引的两级 Q 表，只在源路由器和第一台中间组路由器上做决策，以及带正负两个学习率的更新规则。在 1,056 节点的 Dragonfly 上，它的吞吐比 UGALg、UGALn、PAR 最多高 10.5%，平均包时延最多降低到 1/5.2；在 ADV+1 流量下吞吐比理论上最适合的 VALn 还高 3%。</p>
+<span id="more"></span>
+
+<h1 id="Q-adaptive：让每台路由器用-Q-表自己学会在-Dragonfly-上选路"><a href="#Q-adaptive：让每台路由器用-Q-表自己学会在-Dragonfly-上选路" class="headerlink" title="Q-adaptive：让每台路由器用 Q 表自己学会在 Dragonfly 上选路"></a>Q-adaptive：让每台路由器用 Q 表自己学会在 Dragonfly 上选路</h1><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标题</td>
+<td>Q-adaptive: A Multi-Agent Reinforcement Learning Based Routing on Dragonfly Network</td>
+</tr>
+<tr>
+<td>作者</td>
+<td>Yao Kang、Xin Wang、Zhiling Lan</td>
+</tr>
+<tr>
+<td>机构</td>
+<td>Illinois Institute of Technology</td>
+</tr>
+<tr>
+<td>会议</td>
+<td>HPDC 2021</td>
+</tr>
+<tr>
+<td>原文</td>
+<td><a target="_blank" rel="noopener" href="https://doi.org/10.1145/3431379.3460650">DOI: 10.1145/3431379.3460650</a></td>
+</tr>
+</tbody></table>
+<p>记号：p 为每台路由器的节点数，a 为每组路由器数，h 为每台路由器的全局链路数，g 为组数，k = p + h + a − 1 为路由器端口数。UGALg 和 UGALn 分别以 VALg（随机中间组）和 VALn（随机中间节点）作为非最短路径。</p>
+<h2 id="1-之前的问题"><a href="#1-之前的问题" class="headerlink" title="1. 之前的问题"></a>1. 之前的问题</h2><p><strong>本地信息估计不了全局路径。</strong> 源路由器比较两条路径时只看自己输出队列的占用。论文图 1 的例子是：path1 在源路由器 s 上的队列更短，但它下游的路由器 a、b 已经拥塞；path2 在 s 上的队列更长，下游却是通畅的。UGAL 和 PAR 会选 path1。</p>
+<p><img data-src="/images/HPDC2021-Q-adaptive/fig-01.png" alt="图 1：本地信息无法估计全局路径的拥塞"></p>
+<p>图 1：path2 才是拥塞最轻的路径，但现有的自适应路由通常会选在 s 处队列更短的 path1。</p>
+<p><strong>Q-routing 不能直接用。</strong> Q-routing 中每台路由器有一张“目的路由器 × 端口”的 Q 表，表项是经该端口送达该目的地的预计时间，每次选预计时间最短的端口。它原本是在 6×6 的不规则网格上评估的。搬到 Dragonfly 上有几个问题：</p>
+<ul>
+<li>路径长度不受限。包可能一直在网络里转（活锁）；Dragonfly 靠每跳递增 VC 编号避免死锁，VC 数有限，包必须在有限跳数内到达。</li>
+<li>作者试过最朴素的补救办法：包访问过 maxQ 台路由器之后强制走最短路径。结果是没有一个 maxQ 对所有流量都合适，均匀流量要小，对抗性流量要大；并且不管取多少，ADV+4 的性能总是比 ADV+1 差，说明它处理不了中间组的本地链路拥塞。</li>
+<li>Q 表有 g×a 行，规模大了以后，不常访问的目的地对应的 Q 值长期得不到更新，学习不稳定、收敛慢。</li>
+</ul>
+<p>深度强化学习也被排除在外：路由器上的计算资源有限，神经网络的开销太大。</p>
+<h2 id="2-设计"><a href="#2-设计" class="headerlink" title="2. 设计"></a>2. 设计</h2><p><strong>两级 Q 表。</strong> 行由“目的组”和“包的源节点在其路由器上的序号”共同索引，共 g×p 行；列是 k−p 个非主机端口。平衡的 Dragonfly 中 p = a/2，所以表的大小是原来的一半。好处不止省内存：去往同一个组的所有目的路由器共用同一组表项，冷门目的地的 Q 值会随着同组其他目的地的流量一起更新，缓解了表项过时；按包的源节点再做区分，则是为了给智能体更多的学习信息，去利用 Dragonfly 的路径多样性。</p>
+<p><strong>只在两处做决策。</strong> 路径上大多数路由器只做最短转发，自适应决策只发生在两个位置：</p>
+<p><img data-src="/images/HPDC2021-Q-adaptive/fig-04.png" alt="图 4：Q-adaptive 的路由流程"></p>
+<p>图 4：Dest.G 为目的组，Int.G 为中间组。只有源路由器和包到达的第一台中间组路由器会查表做选择。</p>
+<ul>
+<li><strong>源路由器</strong>：从两级 Q 表里找出 Q 值最小的端口（best），与最短路径的端口（min）比较。</li>
+<li><strong>第一台中间组路由器</strong>：如果它有直连目的组的全局链路，就直接转发；否则随机选一个本地端口作为 best，与最短转发端口比较。这一步用来绕开中间组里的本地链路拥塞。</li>
+</ul>
+<p>比较的方式是看相对差距：</p>
+<p><mjx-container class="MathJax" jax="SVG" display="true"><svg style="vertical-align: -1.991ex;" xmlns="http://www.w3.org/2000/svg" width="19.877ex" height="5.113ex" role="img" focusable="false" viewBox="0 -1380 8785.5 2260"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="394" d="M51 0Q46 4 46 7Q46 9 215 357T388 709Q391 716 416 716Q439 716 444 709Q447 705 616 357T786 7Q786 4 781 0H51ZM507 344L384 596L137 92L383 91H630Q630 93 507 344Z"></path></g><g data-mml-node="mi" transform="translate(833,0)"><path data-c="1D449" d="M52 648Q52 670 65 683H76Q118 680 181 680Q299 680 320 683H330Q336 677 336 674T334 656Q329 641 325 637H304Q282 635 274 635Q245 630 242 620Q242 618 271 369T301 118L374 235Q447 352 520 471T595 594Q599 601 599 609Q599 633 555 637Q537 637 537 648Q537 649 539 661Q542 675 545 679T558 683Q560 683 570 683T604 682T668 681Q737 681 755 683H762Q769 676 769 672Q769 655 760 640Q757 637 743 637Q730 636 719 635T698 630T682 623T670 615T660 608T652 599T645 592L452 282Q272 -9 266 -16Q263 -18 259 -21L241 -22H234Q216 -22 216 -15Q213 -9 177 305Q139 623 138 626Q133 637 76 637H59Q52 642 52 648Z"></path></g><g data-mml-node="mo" transform="translate(1879.8,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mfrac" transform="translate(2935.6,0)"><g data-mml-node="mrow" transform="translate(220,676)"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D444" d="M399 -80Q399 -47 400 -30T402 -11V-7L387 -11Q341 -22 303 -22Q208 -22 138 35T51 201Q50 209 50 244Q50 346 98 438T227 601Q351 704 476 704Q514 704 524 703Q621 689 680 617T740 435Q740 255 592 107Q529 47 461 16L444 8V3Q444 2 449 -24T470 -66T516 -82Q551 -82 583 -60T625 -3Q631 11 638 11Q647 11 649 2Q649 -6 639 -34T611 -100T557 -165T481 -194Q399 -194 399 -87V-80ZM636 468Q636 523 621 564T580 625T530 655T477 665Q429 665 379 640Q277 591 215 464T153 216Q153 110 207 59Q231 38 236 38V46Q236 86 269 120T347 155Q372 155 390 144T417 114T429 82T435 55L448 64Q512 108 557 185T619 334T636 468ZM314 18Q362 18 404 39L403 49Q399 104 366 115Q354 117 347 117Q344 117 341 117T337 118Q317 118 296 98T274 52Q274 18 314 18Z"></path></g><g data-mml-node="TeXAtom" transform="translate(824,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="6D" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path data-c="69" d="M69 609Q69 637 87 653T131 669Q154 667 171 652T188 609Q188 579 171 564T129 549Q104 549 87 564T69 609ZM247 0Q232 3 143 3Q132 3 106 3T56 1L34 0H26V46H42Q70 46 91 49Q100 53 102 60T104 102V205V293Q104 345 102 359T88 378Q74 385 41 385H30V408Q30 431 32 431L42 432Q52 433 70 434T106 436Q123 437 142 438T171 441T182 442H185V62Q190 52 197 50T232 46H255V0H247Z" transform="translate(833,0)"></path><path data-c="6E" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" transform="translate(1111,0)"></path></g></g></g></g><g data-mml-node="mo" transform="translate(2275,0)"><path data-c="2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g data-mml-node="msub" transform="translate(3275.2,0)"><g data-mml-node="mi"><path data-c="1D444" d="M399 -80Q399 -47 400 -30T402 -11V-7L387 -11Q341 -22 303 -22Q208 -22 138 35T51 201Q50 209 50 244Q50 346 98 438T227 601Q351 704 476 704Q514 704 524 703Q621 689 680 617T740 435Q740 255 592 107Q529 47 461 16L444 8V3Q444 2 449 -24T470 -66T516 -82Q551 -82 583 -60T625 -3Q631 11 638 11Q647 11 649 2Q649 -6 639 -34T611 -100T557 -165T481 -194Q399 -194 399 -87V-80ZM636 468Q636 523 621 564T580 625T530 655T477 665Q429 665 379 640Q277 591 215 464T153 216Q153 110 207 59Q231 38 236 38V46Q236 86 269 120T347 155Q372 155 390 144T417 114T429 82T435 55L448 64Q512 108 557 185T619 334T636 468ZM314 18Q362 18 404 39L403 49Q399 104 366 115Q354 117 347 117Q344 117 341 117T337 118Q317 118 296 98T274 52Q274 18 314 18Z"></path></g><g data-mml-node="TeXAtom" transform="translate(824,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="62" d="M307 -11Q234 -11 168 55L158 37Q156 34 153 28T147 17T143 10L138 1L118 0H98V298Q98 599 97 603Q94 622 83 628T38 637H20V660Q20 683 22 683L32 684Q42 685 61 686T98 688Q115 689 135 690T165 693T176 694H179V543Q179 391 180 391L183 394Q186 397 192 401T207 411T228 421T254 431T286 439T323 442Q401 442 461 379T522 216Q522 115 458 52T307 -11ZM182 98Q182 97 187 90T196 79T206 67T218 55T233 44T250 35T271 29T295 26Q330 26 363 46T412 113Q424 148 424 212Q424 287 412 323Q385 405 300 405Q270 405 239 390T188 347L182 339V98Z"></path><path data-c="65" d="M28 218Q28 273 48 318T98 391T163 433T229 448Q282 448 320 430T378 380T406 316T415 245Q415 238 408 231H126V216Q126 68 226 36Q246 30 270 30Q312 30 342 62Q359 79 369 104L379 128Q382 131 395 131H398Q415 131 415 121Q415 117 412 108Q393 53 349 21T250 -11Q155 -11 92 58T28 218ZM333 275Q322 403 238 411H236Q228 411 220 410T195 402T166 381T143 340T127 274V267H333V275Z" transform="translate(556,0)"></path><path data-c="73" d="M295 316Q295 356 268 385T190 414Q154 414 128 401Q98 382 98 349Q97 344 98 336T114 312T157 287Q175 282 201 278T245 269T277 256Q294 248 310 236T342 195T359 133Q359 71 321 31T198 -10H190Q138 -10 94 26L86 19L77 10Q71 4 65 -1L54 -11H46H42Q39 -11 33 -5V74V132Q33 153 35 157T45 162H54Q66 162 70 158T75 146T82 119T101 77Q136 26 198 26Q295 26 295 104Q295 133 277 151Q257 175 194 187T111 210Q75 227 54 256T33 318Q33 357 50 384T93 424T143 442T187 447H198Q238 447 268 432L283 424L292 431Q302 440 314 448H322H326Q329 448 335 442V310L329 304H301Q295 310 295 316Z" transform="translate(1000,0)"></path><path data-c="74" d="M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z" transform="translate(1394,0)"></path></g></g></g></g></g><g data-mml-node="msub" transform="translate(1898.6,-686)"><g data-mml-node="mi"><path data-c="1D444" d="M399 -80Q399 -47 400 -30T402 -11V-7L387 -11Q341 -22 303 -22Q208 -22 138 35T51 201Q50 209 50 244Q50 346 98 438T227 601Q351 704 476 704Q514 704 524 703Q621 689 680 617T740 435Q740 255 592 107Q529 47 461 16L444 8V3Q444 2 449 -24T470 -66T516 -82Q551 -82 583 -60T625 -3Q631 11 638 11Q647 11 649 2Q649 -6 639 -34T611 -100T557 -165T481 -194Q399 -194 399 -87V-80ZM636 468Q636 523 621 564T580 625T530 655T477 665Q429 665 379 640Q277 591 215 464T153 216Q153 110 207 59Q231 38 236 38V46Q236 86 269 120T347 155Q372 155 390 144T417 114T429 82T435 55L448 64Q512 108 557 185T619 334T636 468ZM314 18Q362 18 404 39L403 49Q399 104 366 115Q354 117 347 117Q344 117 341 117T337 118Q317 118 296 98T274 52Q274 18 314 18Z"></path></g><g data-mml-node="TeXAtom" transform="translate(824,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="6D" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path data-c="69" d="M69 609Q69 637 87 653T131 669Q154 667 171 652T188 609Q188 579 171 564T129 549Q104 549 87 564T69 609ZM247 0Q232 3 143 3Q132 3 106 3T56 1L34 0H26V46H42Q70 46 91 49Q100 53 102 60T104 102V205V293Q104 345 102 359T88 378Q74 385 41 385H30V408Q30 431 32 431L42 432Q52 433 70 434T106 436Q123 437 142 438T171 441T182 442H185V62Q190 52 197 50T232 46H255V0H247Z" transform="translate(833,0)"></path><path data-c="6E" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" transform="translate(1111,0)"></path></g></g></g></g><rect width="5610" height="60" x="120" y="220"></rect></g></g></g></svg></mjx-container></p>
+<p>ΔV 小于阈值时走最短路径的端口，否则走 best 端口。两个位置各有一个阈值（q_thld1、q_thld2），用来偏向最短路径。最后还有 ε-greedy 探索：以很小的概率 ε 改选一个随机端口。由于只有两处可以偏离最短路径，所有包保证在 5 跳内送达，没有活锁；用 5 个 VC、每跳递增即可避免死锁。与 UGALn、PAR 总是在中间组多绕一跳不同，Q-adaptive 是否在中间组绕行由学到的 Q 值决定。</p>
+<p><strong>Q 值更新。</strong> 包从路由器 x 转发到 y 之后，y 把自己针对这个包的最小 Q 值和这一跳的耗时 r 回传给 x。x 计算</p>
+<p><mjx-container class="MathJax" jax="SVG" display="true"><svg style="vertical-align: -0.667ex;" xmlns="http://www.w3.org/2000/svg" width="16.227ex" height="2.289ex" role="img" focusable="false" viewBox="0 -717 7172.4 1012"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D6FF" d="M195 609Q195 656 227 686T302 717Q319 716 351 709T407 697T433 690Q451 682 451 662Q451 644 438 628T403 612Q382 612 348 641T288 671T249 657T235 628Q235 584 334 463Q401 379 401 292Q401 169 340 80T205 -10H198Q127 -10 83 36T36 153Q36 286 151 382Q191 413 252 434Q252 435 245 449T230 481T214 521T201 566T195 609ZM112 130Q112 83 136 55T204 27Q233 27 256 51T291 111T309 178T316 232Q316 267 309 298T295 344T269 400L259 396Q215 381 183 342T137 256T118 179T112 130Z"></path></g><g data-mml-node="mo" transform="translate(721.8,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mi" transform="translate(1777.6,0)"><path data-c="1D45F" d="M21 287Q22 290 23 295T28 317T38 348T53 381T73 411T99 433T132 442Q161 442 183 430T214 408T225 388Q227 382 228 382T236 389Q284 441 347 441H350Q398 441 422 400Q430 381 430 363Q430 333 417 315T391 292T366 288Q346 288 334 299T322 328Q322 376 378 392Q356 405 342 405Q286 405 239 331Q229 315 224 298T190 165Q156 25 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 114 189T154 366Q154 405 128 405Q107 405 92 377T68 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path></g><g data-mml-node="mo" transform="translate(2450.8,0)"><path data-c="2B" d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z"></path></g><g data-mml-node="msub" transform="translate(3451,0)"><g data-mml-node="mi"><path data-c="1D444" d="M399 -80Q399 -47 400 -30T402 -11V-7L387 -11Q341 -22 303 -22Q208 -22 138 35T51 201Q50 209 50 244Q50 346 98 438T227 601Q351 704 476 704Q514 704 524 703Q621 689 680 617T740 435Q740 255 592 107Q529 47 461 16L444 8V3Q444 2 449 -24T470 -66T516 -82Q551 -82 583 -60T625 -3Q631 11 638 11Q647 11 649 2Q649 -6 639 -34T611 -100T557 -165T481 -194Q399 -194 399 -87V-80ZM636 468Q636 523 621 564T580 625T530 655T477 665Q429 665 379 640Q277 591 215 464T153 216Q153 110 207 59Q231 38 236 38V46Q236 86 269 120T347 155Q372 155 390 144T417 114T429 82T435 55L448 64Q512 108 557 185T619 334T636 468ZM314 18Q362 18 404 39L403 49Q399 104 366 115Q354 117 347 117Q344 117 341 117T337 118Q317 118 296 98T274 52Q274 18 314 18Z"></path></g><g data-mml-node="mi" transform="translate(824,-150) scale(0.707)"><path data-c="1D466" d="M21 287Q21 301 36 335T84 406T158 442Q199 442 224 419T250 355Q248 336 247 334Q247 331 231 288T198 191T182 105Q182 62 196 45T238 27Q261 27 281 38T312 61T339 94Q339 95 344 114T358 173T377 247Q415 397 419 404Q432 431 462 431Q475 431 483 424T494 412T496 403Q496 390 447 193T391 -23Q363 -106 294 -155T156 -205Q111 -205 77 -183T43 -117Q43 -95 50 -80T69 -58T89 -48T106 -45Q150 -45 150 -87Q150 -107 138 -122T115 -142T102 -147L99 -148Q101 -153 118 -160T152 -167H160Q177 -167 186 -165Q219 -156 247 -127T290 -65T313 -9T321 21L315 17Q309 13 296 6T270 -6Q250 -11 231 -11Q185 -11 150 11T104 82Q103 89 103 113Q103 170 138 262T173 379Q173 380 173 381Q173 390 173 393T169 400T158 404H154Q131 404 112 385T82 344T65 302T57 280Q55 278 41 278H27Q21 284 21 287Z"></path></g></g><g data-mml-node="mo" transform="translate(4893.7,0)"><path data-c="2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g data-mml-node="msub" transform="translate(5893.9,0)"><g data-mml-node="mi"><path data-c="1D444" d="M399 -80Q399 -47 400 -30T402 -11V-7L387 -11Q341 -22 303 -22Q208 -22 138 35T51 201Q50 209 50 244Q50 346 98 438T227 601Q351 704 476 704Q514 704 524 703Q621 689 680 617T740 435Q740 255 592 107Q529 47 461 16L444 8V3Q444 2 449 -24T470 -66T516 -82Q551 -82 583 -60T625 -3Q631 11 638 11Q647 11 649 2Q649 -6 639 -34T611 -100T557 -165T481 -194Q399 -194 399 -87V-80ZM636 468Q636 523 621 564T580 625T530 655T477 665Q429 665 379 640Q277 591 215 464T153 216Q153 110 207 59Q231 38 236 38V46Q236 86 269 120T347 155Q372 155 390 144T417 114T429 82T435 55L448 64Q512 108 557 185T619 334T636 468ZM314 18Q362 18 404 39L403 49Q399 104 366 115Q354 117 347 117Q344 117 341 117T337 118Q317 118 296 98T274 52Q274 18 314 18Z"></path></g><g data-mml-node="mi" transform="translate(824,-150) scale(0.707)"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path></g></g></g></g></svg></mjx-container></p>
+<p>然后更新自己的表项：δ 为负（实际比预计的快）时，加上 α·δ；δ 为正时，加上 β·δ。α 和 β 是两个不同的学习率，实验中取 α = 0.2、β = 0.04。这来自 hysteretic Q-learning。多智能体同时学习时，每个智能体面对的环境都在变化；只接受好消息、完全忽略坏消息会让系统停在次优的均衡上，对坏消息用较小的学习率则可以避免被其他路由器暂时的错误带偏。Q 值初始化为无拥塞时经最短路径送达的理论时间。回传的内容可以捎带在流控的 credit 里。</p>
+<h2 id="3-实验结果"><a href="#3-实验结果" class="headerlink" title="3. 实验结果"></a>3. 实验结果</h2><p>仿真使用 SST/Merlin，主要配置为 1,056 节点（p = 4，a = 8，h = 4，33 个组，264 台路由器），128 字节的单 flit 包，本地和全局链路时延为 30 ns 和 300 ns。对比对象为 MIN、VALn、UGALg、UGALn、PAR，各自适应算法的偏置为 0。</p>
+<p><img data-src="/images/HPDC2021-Q-adaptive/fig-05.png" alt="图 5：1,056 节点 Dragonfly 上的时延、吞吐和跳数"></p>
+<p>图 5：三行分别为 UR、ADV+1、ADV+4 流量，三列分别为平均包时延（µs）、吞吐和平均跳数。Q-adp 为 Q-adaptive。</p>
+<table>
+<thead>
+<tr>
+<th>流量</th>
+<th>吞吐</th>
+<th>时延与跳数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UR</td>
+<td>满负载时 88.25%，比 UGALg、UGALn、PAR 高 6.60%、10.51%、8.32%，比 MIN 低 3.29%</td>
+<td>负载 0.8 时平均 0.76 µs（MIN 为 0.74 µs），是 UGALg、UGALn、PAR 的 1/3.43、1/2.59、1/5.22</td>
+</tr>
+<tr>
+<td>ADV+1</td>
+<td>最高 48.20%，比三种自适应算法高 3.09%–8.20%，比 VALn 高 3.0%</td>
+<td>平均 3.06 跳，是 VALn 的 1/1.80</td>
+</tr>
+<tr>
+<td>ADV+4</td>
+<td>最高 44.93%，比 VALn 低 1.69%</td>
+<td>负载 0.5 时平均 4.27 跳，时延与 PAR 相近</td>
+</tr>
+</tbody></table>
+<p>ADV+1 和 ADV+4 的跳数差别最能说明它学到了什么。ADV+1 几乎不造成中间组的本地链路拥塞，Q-adaptive 在中间组基本走最短转发，平均只有 3.06 跳，所以能超过无条件多绕一跳的 VALn；ADV+4 的本地链路拥塞最重，它的平均跳数升到 4.27，说明它学会了在中间组多走一跳。</p>
+<p><strong>尾时延。</strong> UR、负载 0.8 时，99 分位时延为 1.42 µs（MIN 为 1.25 µs），是 UGALg、UGALn、PAR 的 1/5.92、1/3.82、1/18.18。ADV+4 下 PAR 的 95 和 99 分位略低于 Q-adaptive，但 Q-adaptive 的分布更集中：80.99% 的包时延低于 2 µs，PAR 是 63.69%。</p>
+<p><img data-src="/images/HPDC2021-Q-adaptive/fig-07.png" alt="图 7：Q-adaptive 的收敛过程"></p>
+<p>图 7：从空网络开始注入流量后平均包时延随时间的变化。(a) UR；(b) ADV+1 和 ADV+4。</p>
+<p><strong>收敛。</strong> 从空网络开始，UR 高负载下约 200 µs 收敛，对抗性流量需要更长时间学会走非最短路径，ADV+4 还要再学会在中间组绕行，但都在 500 µs 以内。负载中途变化时：UR 从 0.4 升到 0.8 需要约 156 µs 适应，降回去则立即适应；ADV+4 在 0.2 与 0.4 之间升降各需要约 450 µs。</p>
+<p><strong>更大的系统。</strong> 在 2,550 节点（510 台路由器）上，UR 和 ADV+1 的结论相同。三种 HPC 通信模式中，3D Stencil 和 Many-to-Many 下 Q-adaptive 的平均时延和 99 分位时延都是最低的；Random Neighbors 下流量均匀，MIN 最优（平均 1.01 µs），Q-adaptive 为 1.04 µs。这组实验把 q_thld1、q_thld2 从 0.2、0.35 改成了 0.05、0.4。</p>
+<h2 id="4-启发"><a href="#4-启发" class="headerlink" title="4. 启发"></a>4. 启发</h2><ul>
+<li><strong>学习的对象是“送达时间”，它本身就包含了下游的信息。</strong> Q 值由下一跳的 Q 值加上这一跳的耗时逐跳回传而成，下游的拥塞会一跳一跳地反映到上游的表项里。这相当于一种由流量驱动的、隐式的间接拥塞通告，而且度量的是最终关心的量（时延），不是它的代理（队列长度）。</li>
+<li><strong>动作空间被拓扑知识大幅收窄了。</strong> Q-adaptive 没有让每台路由器在所有端口里自由选择，只留了两个决策点，其余都是最短转发。活锁、死锁、VC 数量这些问题因此在结构上就被排除了，收敛也快得多。在网络里用学习方法，先用领域知识把可行的动作限制住，往往比换更强的模型有效。</li>
+<li><strong>表项怎么聚合，决定了学习能不能跟上。</strong> 按目的组聚合是为了让每个表项有足够多的样本；按源节点拆分是为了保留路径多样性。这和手工设计计数器时“在多大范围内汇总统计”是同一个问题。</li>
+<li><strong>学习把阈值换成了超参数，没有消灭它们。</strong> 两个学习率、两个阈值、ε 都要选，而且两个规模的系统用了不同的阈值。收敛需要 200–500 µs，按 300 ns 的全局链路时延折算，是数百到上千次全局链路的传输时间。论文评估了同一种流量模式下负载升降的情形，没有评估流量模式本身来回切换的情形。作者在文末提到下一步要研究多作业共存时的干扰，这就是后续的 <a href="/2026/12/02/SC2022-WorkloadInterference/">SC 2022 论文</a>。</li>
+<li><strong>评估用的是每对组一条链路的最大规模拓扑。</strong> 按 <a href="/2026/12/02/SC2019-T-UGAL/">T-UGAL</a> 和<a href="/2026/12/02/ICS2020-GlobalLinkArrangement/">全局链路排布</a>两篇的结论，实际系统的组间有多条链路，最短路径本身就有多样性，学习方法在那里的收益需要另行验证。</li>
+</ul>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li>Yao Kang, Xin Wang, Zhiling Lan. <strong>Q-adaptive: A Multi-Agent Reinforcement Learning Based Routing on Dragonfly Network.</strong> HPDC 2021. <a target="_blank" rel="noopener" href="https://doi.org/10.1145/3431379.3460650">DOI: 10.1145/3431379.3460650</a></li>
+<li>Justin A. Boyan, Michael L. Littman. <strong>Packet Routing in Dynamically Changing Networks: A Reinforcement Learning Approach.</strong> NIPS 1993.（Q-routing）</li>
+<li>本站笔记：<a href="/2026/12/02/ISCA2009-IndirectAdaptiveRouting/">Indirect Adaptive Routing（ISCA 2009）</a>、<a href="/2026/12/02/HPCA2015-FarEndCongestion/">远端拥塞（HPCA 2015）</a>、<a href="/2026/12/02/TMSCS2018-TPR/">TPR（TMSCS 2018）</a>、<a href="/2026/12/02/SC2022-WorkloadInterference/">Workload Interference with Intelligent Routing（SC 2022）</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="followme">
+  <span>欢迎关注我的其它发布渠道</span>
+
+  <div class="social-list">
+
+      <div class="social-item">
+          <a target="_blank" class="social-link" href="/atom.xml">
+            <span class="icon">
+              <i class="fa fa-rss"></i>
+            </span>
+
+            <span class="label">RSS</span>
+          </a>
+      </div>
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/" rel="tag"># 论文阅读</a>
+              <a href="/tags/HPDC-2021/" rel="tag"># HPDC 2021</a>
+              <a href="/tags/Q-adaptive/" rel="tag"># Q-adaptive</a>
+              <a href="/tags/Dragonfly/" rel="tag"># Dragonfly</a>
+              <a href="/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/" rel="tag"># 自适应路由</a>
+              <a href="/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/" rel="tag"># 强化学习</a>
+              <a href="/tags/%E6%8B%A5%E5%A1%9E%E6%84%9F%E7%9F%A5/" rel="tag"># 拥塞感知</a>
+              <a href="/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/" rel="tag"># 高性能计算</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/02/ICS2020-GlobalLinkArrangement/" rel="prev" title="实际 Dragonfly 的全局链路排布：每台路由器的全局端口该连到哪里">
+                  <i class="fa fa-angle-left"></i> 实际 Dragonfly 的全局链路排布：每台路由器的全局端口该连到哪里
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/02/ISCA2022-DGB/" rel="next" title="DGB：用梯度下降在线调整 UGAL 的偏置">
+                  DGB：用梯度下降在线调整 UGAL 的偏置 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Zhengzaishuru</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"zhwang1224/zhwang1224.github.io","issue_term":"pathname","theme":"preferred-color-scheme"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+<div class="knowledge-graph knowledge-graph-sidebar" hidden data-data-url="/graph/data.json">
+  <div class="knowledge-graph-header">
+    <h3 class="sidebar-graph-title"></h3>
+  </div>
+  <div class="knowledge-graph-outer knowledge-graph-outer-sidebar">
+    <div class="graph-container" data-mode="local" data-depth="1" role="img"></div>
+    <button type="button" class="graph-global-btn" aria-label="Open global graph">
+      <svg viewBox="0 0 55 55" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+          s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+          c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+          C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+          c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+          v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+          s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+          C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<div class="graph-global-overlay" hidden>
+  <div class="graph-global-panel" role="dialog" aria-modal="true" aria-labelledby="graph-global-title">
+    <div class="graph-global-toolbar">
+      <h2 id="graph-global-title" class="graph-global-title"></h2>
+      <label class="graph-search">
+        <span class="sr-only"></span>
+        <input type="search" class="graph-search-input" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-tags" checked> <span data-i18n="tags"></span></label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-cats" checked> <span data-i18n="cats"></span></label>
+      <button type="button" class="graph-global-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="graph-container graph-container-global" data-mode="global" data-depth="-1" data-data-url="/graph/data.json" role="img"></div>
+    <div class="graph-zoom-btns">
+      <button type="button" class="graph-zoom-in" aria-label="+">+</button>
+      <button type="button" class="graph-zoom-out" aria-label="-">-</button>
+    </div>
+  </div>
+</div>
+<script src="/js/graph-view.js" defer></script>
+<img src="https://mapmyvisitors.com/map.png?d=0z6rM8EvlBeylymKmr4PTVB4GhLbl_qNPKISkqFFJGg&amp;cl=ffffff" width="1" height="1" alt="" decoding="async" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);border:0;pointer-events:none">
+
+</body>
+</html>

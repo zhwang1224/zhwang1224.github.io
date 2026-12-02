@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+  <meta name="google-site-verification" content="XG3HmIK5QiKsfVuddzIfCazbDqtb6x00NM3uYyjIJBc">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"zhwang1224.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.25.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12,"onmobile":true},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null,"show_result":false},"fold":{"enable":false,"height":500},"language":true,"highlight_theme":"normal"},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":true,"pangu":true,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="SC 2019 论文 Topology-Custom UGAL Routing on Dragonfly 阅读笔记。UGAL 的 VLB 候选路径总是“随机选一台中间交换机”，典型长度 6 跳，对所有 Dragonfly 都一样。但实际系统的组数往往远小于最大值，每对组之间有多条全局链路，3–5 跳的 VLB 路径已经能提供足够的路径多样性。T-UGAL 用吞吐模型加仿真为每个拓扑离线挑出一个更短">
+<meta property="og:type" content="article">
+<meta property="og:title" content="T-UGAL：按拓扑定制 UGAL 的非最短候选路径">
+<meta property="og:url" content="https://zhwang1224.github.io/2026/12/02/SC2019-T-UGAL/index.html">
+<meta property="og:site_name" content="正在输入">
+<meta property="og:description" content="SC 2019 论文 Topology-Custom UGAL Routing on Dragonfly 阅读笔记。UGAL 的 VLB 候选路径总是“随机选一台中间交换机”，典型长度 6 跳，对所有 Dragonfly 都一样。但实际系统的组数往往远小于最大值，每对组之间有多条全局链路，3–5 跳的 VLB 路径已经能提供足够的路径多样性。T-UGAL 用吞吐模型加仿真为每个拓扑离线挑出一个更短">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zhwang1224.github.io/images/SC2019-T-UGAL/fig-04.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/SC2019-T-UGAL/fig-05.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/SC2019-T-UGAL/fig-06.png">
+<meta property="article:published_time" content="2026-12-02T15:15:00.000Z">
+<meta property="article:modified_time" content="2026-12-02T15:15:00.000Z">
+<meta property="article:author" content="Zhengzaishuru">
+<meta property="article:tag" content="Dragonfly">
+<meta property="article:tag" content="SC 2019">
+<meta property="article:tag" content="T-UGAL">
+<meta property="article:tag" content="UGAL">
+<meta property="article:tag" content="论文阅读">
+<meta property="article:tag" content="路由算法">
+<meta property="article:tag" content="非最短路径路由">
+<meta property="article:tag" content="高性能计算">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://zhwang1224.github.io/images/SC2019-T-UGAL/fig-04.png">
+
+
+<link rel="canonical" href="https://zhwang1224.github.io/2026/12/02/SC2019-T-UGAL/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://zhwang1224.github.io/2026/12/02/SC2019-T-UGAL/","path":"2026/12/02/SC2019-T-UGAL/","title":"T-UGAL：按拓扑定制 UGAL 的非最短候选路径"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>T-UGAL：按拓扑定制 UGAL 的非最短候选路径 | 正在输入</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/7.2.0/pangu.umd.js" integrity="sha256-JnmRRnJK7DC6RQJbAJb6AXOM9OmWzS6z8eYultk/48Y=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"forest","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+
+
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quicklink/3.0.1/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://zhwang1224.github.io/2026/12/02/SC2019-T-UGAL/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+<link rel="stylesheet" href="/css/graph-view.css">
+<style>
+  /* 语言切换：中文站隐藏“简体中文”，英文站隐藏“English” */
+  html[lang="zh-CN"] .menu-item-lang-zh { display: none; }
+  html[lang="en"] .menu-item-lang-en { display: none; }
+</style>
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="正在输入" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">正在输入</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-blog"><a href="/blog/" rel="section"><i class="fa fa-pencil-alt fa-fw"></i>博客</a></li><li class="menu-item menu-item-graph"><a href="/graph/" rel="section"><i class="fa fa-diagram-project fa-fw"></i>图谱</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-statistics"><a href="/stat/" rel="section"><i class="fa fa-chart-bar fa-fw"></i>访问统计</a></li><li class="menu-item menu-item-photography"><a href="/photography/" rel="section"><i class="fa fa-camera fa-fw"></i>摄影</a></li><li class="menu-item menu-item-lang-zh"><a href="/" rel="section"><i class="fa fa-globe fa-fw"></i>简体中文</a></li><li class="menu-item menu-item-lang-en"><a href="/en/" rel="section"><i class="fa fa-globe fa-fw"></i>English</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#T-UGAL%EF%BC%9A%E6%8C%89%E6%8B%93%E6%89%91%E5%AE%9A%E5%88%B6-UGAL-%E7%9A%84%E9%9D%9E%E6%9C%80%E7%9F%AD%E5%80%99%E9%80%89%E8%B7%AF%E5%BE%84"><span class="nav-number">1.</span> <span class="nav-text">T-UGAL：按拓扑定制 UGAL 的非最短候选路径</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%B9%8B%E5%89%8D%E7%9A%84%E9%97%AE%E9%A2%98"><span class="nav-number">1.1.</span> <span class="nav-text">1. 之前的问题</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E8%AE%BE%E8%AE%A1"><span class="nav-number">1.2.</span> <span class="nav-text">2. 设计</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C"><span class="nav-number">1.3.</span> <span class="nav-text">3. 实验结果</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%90%AF%E5%8F%91"><span class="nav-number">1.4.</span> <span class="nav-text">4. 启发</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="nav-number">1.5.</span> <span class="nav-text">参考资料</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Zhengzaishuru"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">Zhengzaishuru</p>
+  <div class="site-description" itemprop="description">关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">112</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">36</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">438</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://www.nudt.edu.cn/" title="NUDT → https:&#x2F;&#x2F;www.nudt.edu.cn&#x2F;" rel="noopener me" target="_blank"><i class="fa fa-university fa-fw"></i>NUDT</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://github.com/zhwang1224" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;zhwang1224" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://orcid.org/0009-0006-4936-0025" title="ORCID → https:&#x2F;&#x2F;orcid.org&#x2F;0009-0006-4936-0025" rel="noopener me" target="_blank"><i class="fab fa-orcid fa-fw"></i>ORCID</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+        <div class="sidebar-inner sidebar-post-related">
+          <div class="animated">
+              <div class="links-of-blogroll-title"><i class="fa fa-signs-post fa-fw"></i>
+    相关文章
+  </div>
+  <ul class="popular-posts">
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/HiPINEB2018-ValiantRouting/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      Valiant 路由的分析与改进：受限随机化与中间节点重算
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/ICS2024-EnhancedUGAL/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      Enhanced UGAL：给最短路径的时延估计补上一个竞争项
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/TMSCS2018-TPR/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      TPR：先判断流量模式，再决定 UGAL 偏向哪一边
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/HPCA2015-FarEndCongestion/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      远端拥塞：长链路上的幻象拥塞与瞬时拥塞
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/ISCA2009-IndirectAdaptiveRouting/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      Indirect Adaptive Routing：Dragonfly 上的 CRT、PAR、PB 与 RES
+      </a>
+    </li>
+  </ul>
+
+          </div>
+        </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://zhwang1224.github.io/2026/12/02/SC2019-T-UGAL/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="Zhengzaishuru">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="正在输入">
+      <meta itemprop="description" content="关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="T-UGAL：按拓扑定制 UGAL 的非最短候选路径 | 正在输入">
+      <meta itemprop="description" content="SC 2019 论文 Topology-Custom UGAL Routing on Dragonfly 阅读笔记。UGAL 的 VLB 候选路径总是“随机选一台中间交换机”，典型长度 6 跳，对所有 Dragonfly 都一样。但实际系统的组数往往远小于最大值，每对组之间有多条全局链路，3–5 跳的 VLB 路径已经能提供足够的路径多样性。T-UGAL 用吞吐模型加仿真为每个拓扑离线挑出一个更短的 VLB 子集：在 9 个组的拓扑上，对抗性流量下 T-PAR 的饱和吞吐比 PAR 高 31%。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          T-UGAL：按拓扑定制 UGAL 的非最短候选路径
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-02 23:15:00" itemprop="dateCreated datePublished" datetime="2026-12-02T23:15:00+08:00">2026-12-02</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">计算机体系结构</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/" itemprop="url" rel="index"><span itemprop="name">互连网络</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>10 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">SC 2019 论文 Topology-Custom UGAL Routing on Dragonfly 阅读笔记。UGAL 的 VLB 候选路径总是“随机选一台中间交换机”，典型长度 6 跳，对所有 Dragonfly 都一样。但实际系统的组数往往远小于最大值，每对组之间有多条全局链路，3–5 跳的 VLB 路径已经能提供足够的路径多样性。T-UGAL 用吞吐模型加仿真为每个拓扑离线挑出一个更短的 VLB 子集：在 9 个组的拓扑上，对抗性流量下 T-PAR 的饱和吞吐比 PAR 高 31%。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>此前改进 UGAL 的工作，几乎都在改“怎么在最短路径和非最短路径之间做选择”：用什么信号、信号多新、阈值多大。T-UGAL（SC 2019，佛罗里达州立大学与洛斯阿拉莫斯国家实验室）改的是另一半：<strong>非最短的候选路径是哪些</strong>。传统 UGAL 的 VLB 路径由“随机选一台中间交换机”得到，是两段最短路径的拼接，典型长度 6 跳，而且不管什么样的 Dragonfly 都用同一种方法。</p>
+<p>论文指出，这种做法是按最大规模的 Dragonfly 设计的，那里每对组之间只有一条全局链路。实际部署的系统（Cascade、Slingshot）组内结构固定、组数可配，组数较少时每对组之间有多条全局链路，此时存在大量 3 跳、4 跳、5 跳的 VLB 路径，它们提供的路径多样性已经足以应对最苛刻的对抗性流量。T-UGAL 为每个拓扑离线计算一个平均长度更短的 VLB 子集（T-VLB），路由机制和最短路径集合都不变。在 9 个组的拓扑上，对抗性流量下 T-UGAL-L、T-PAR、T-UGAL-G 的饱和吞吐比对应的 UGAL 版本高 26%–31%，低负载时延也更低；在每对组只有一条链路的最大规模拓扑上，T-UGAL 退化为 UGAL。</p>
+<span id="more"></span>
+
+<h1 id="T-UGAL：按拓扑定制-UGAL-的非最短候选路径"><a href="#T-UGAL：按拓扑定制-UGAL-的非最短候选路径" class="headerlink" title="T-UGAL：按拓扑定制 UGAL 的非最短候选路径"></a>T-UGAL：按拓扑定制 UGAL 的非最短候选路径</h1><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标题</td>
+<td>Topology-Custom UGAL Routing on Dragonfly</td>
+</tr>
+<tr>
+<td>作者</td>
+<td>Md Shafayat Rahman、Saptarshi Bhowmik、Yevgeniy Ryasnianskiy、Xin Yuan、Michael Lang</td>
+</tr>
+<tr>
+<td>机构</td>
+<td>Florida State University、Los Alamos National Laboratory</td>
+</tr>
+<tr>
+<td>会议</td>
+<td>SC 2019</td>
+</tr>
+<tr>
+<td>原文</td>
+<td><a target="_blank" rel="noopener" href="https://doi.org/10.1145/3295500.3356208">DOI: 10.1145&#x2F;3295500.3356208</a></td>
+</tr>
+</tbody></table>
+<p>记号：dfly(p, a, h, g) 表示每台交换机 p 个节点、每组 a 台交换机、每台交换机 h 条全局链路、共 g 个组的 Dragonfly，组内全连接。g &#x3D; a·h + 1 时是最大规模，每对组之间只有一条全局链路。</p>
+<h2 id="1-之前的问题"><a href="#1-之前的问题" class="headerlink" title="1. 之前的问题"></a>1. 之前的问题</h2><p>一个好的路由方案要同时做到两点：每个包占用的网络资源尽量少，也就是路径尽量短；流量能均匀地分布到网络上，也就是有足够的路径多样性。UGAL 在最短路径和 VLB 路径之间自适应，兼顾了这两点。问题在于它的 VLB 候选路径不随拓扑变化。</p>
+<p>组数少于最大值时，同样的全局端口要连到更少的组上，每对组之间就有多条链路：</p>
+<table>
+<thead>
+<tr>
+<th>拓扑</th>
+<th>节点数</th>
+<th>组数</th>
+<th>每对组之间的链路数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>dfly(4, 8, 4, 33)</td>
+<td>1056</td>
+<td>33</td>
+<td>1</td>
+</tr>
+<tr>
+<td>dfly(4, 8, 4, 17)</td>
+<td>544</td>
+<td>17</td>
+<td>2</td>
+</tr>
+<tr>
+<td>dfly(4, 8, 4, 9)</td>
+<td>288</td>
+<td>9</td>
+<td>4</td>
+</tr>
+<tr>
+<td>dfly(13, 26, 13, 27)</td>
+<td>9126</td>
+<td>27</td>
+<td>13</td>
+</tr>
+</tbody></table>
+<p>在后三种拓扑里，很多 VLB 路径不需要走满 6 跳。论文算了一笔账：假设最短路径平均 3 跳、VLB 路径平均 6 跳，70% 的包走最短路径，那么平均每个包走 3.9 跳；如果能把 VLB 路径的平均长度降到 4.8 跳，平均就是 3.54 跳。负载均衡效果不变的前提下，低负载时延和高负载下的全网负载都能降低约 10%。</p>
+<h2 id="2-设计"><a href="#2-设计" class="headerlink" title="2. 设计"></a>2. 设计</h2><p>T-UGAL 与 UGAL 唯一的区别是 VLB 候选集合换成了 T-VLB：它是全部 VLB 路径的一个子集，平均长度尽量短，同时要在最苛刻的流量下性能不低于原来的 UGAL。它可以套在任何 UGAL 变体上，与改进决策信号的各种方法互不冲突。</p>
+<p><strong>最苛刻的流量是已知的。</strong> 对一般的网络，很难找到有代表性的最坏流量。Dragonfly 的组间是全连接，任意两个组之间的直连链路数相对全网总是很少，所以“一个组的所有节点都发往另一个组”的 shift 流量对任何规模的 Dragonfly 都是最需要路径多样性的。论文用两组这样的流量作为设计依据：一组是组级和交换机级的各种 shift 组合，共 (g−1)·a 个；另一组是 20 个“组级随机置换、每对组之间再做交换机级随机置换”的流量。如果 T-VLB 能支撑这些流量，其他更均匀的流量也不成问题。</p>
+<p><strong>第一步：用模型粗筛。</strong> 把每对交换机之间的 VLB 路径按长度排序，同长度的随机排序，然后考察一系列配置：只用 3 跳及以内的路径；再加上 10%、20%……90% 的 4 跳路径；全部 4 跳及以内的路径；再逐步加入 5 跳、6 跳路径；直到全部 VLB 路径。每个配置的吞吐用一个基于线性规划的 UGAL 吞吐模型来估计。作者对已有模型做了一处修改：同一对源和目的之间，分配给较长路径的速率不能超过较短路径，因为 UGAL 本身倾向于选短路径，不加这个约束模型会高估吞吐。</p>
+<p><img data-src="/images/SC2019-T-UGAL/fig-04.png" alt="图 4：dfly(4, 8, 4, 9) 上各配置的模型吞吐"></p>
+<p>图 4：每对组之间有 4 条链路的拓扑。横轴为候选路径数量，吞吐在“全部 4 跳及以内加 60% 的 5 跳路径”处最高。</p>
+<p><img data-src="/images/SC2019-T-UGAL/fig-05.png" alt="图 5：dfly(4, 8, 4, 33) 上各配置的模型吞吐"></p>
+<p>图 5：每对组之间只有 1 条链路的最大规模拓扑。吞吐随路径数量单调上升，用全部 VLB 路径时最高。</p>
+<p>两张图的差别就是这篇论文的出发点。在 dfly(4, 8, 4, 9) 上，模型给出的最高吞吐是 0.58，出现在只用一部分 5 跳路径的时候，高于使用全部 VLB 路径的 0.56：再加入更长的路径，多出来的多样性已经没有用处，多占的资源却是实打实的。在 dfly(4, 8, 4, 33) 上，任何子集都会降低性能。</p>
+<p><strong>第二步：定稿。</strong> 在最优点附近取几个候选配置，再加入一些“有规律”的选法。例如 5 跳的 VLB 路径有两种构成：2 跳最短路径接 3 跳最短路径，或者反过来；“50% 的 5 跳路径”可以取成其中一种的全部。然后检查每个候选配置的负载均衡性：只用一部分 VLB 路径可能使某些链路被使用的概率明显偏高，这在单对交换机的层面和全网的层面都要检查，做法是删掉造成偏高的路径。最后用仿真比较各候选配置在对抗性流量下的吞吐，取最好的一个。dfly(4, 8, 4, 9) 和 dfly(4, 8, 4, 17) 最终选中的都是“全部 2 跳最短路径接 3 跳最短路径”这一规律选法再加负载均衡调整。T-VLB 里的路径不能只用一台中间交换机来指定，还要带上对两段路径跳数的限制。</p>
+<h2 id="3-实验结果"><a href="#3-实验结果" class="headerlink" title="3. 实验结果"></a>3. 实验结果</h2><p>仿真使用 BookSim 2.0，本地和全局链路时延取 10 和 15 个周期（按 Cascade 约 1:1.5 的比例，而不是以往常用的 1:10），单 flit 包，UGAL 的偏置 T 取 0。对比三对方案：UGAL-L 与 T-UGAL-L、PAR 与 T-PAR、UGAL-G 与 T-UGAL-G。</p>
+<p><img data-src="/images/SC2019-T-UGAL/fig-06.png" alt="图 6：dfly(4, 8, 4, 9) 上对抗性流量的时延"></p>
+<p>图 6：shift(2, 0) 流量下 UGAL-L、PAR 及其 T-UGAL 版本的时延—负载曲线。</p>
+<p><strong>对抗性流量</strong>（dfly(4, 8, 4, 9)，shift(2, 0)）：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>低负载时延（周期）</th>
+<th>饱和吞吐</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UGAL-L → T-UGAL-L</td>
+<td>56.9 → 52.1（负载 0.1）</td>
+<td>0.23 → 0.29（+26.1%）</td>
+</tr>
+<tr>
+<td>PAR → T-PAR</td>
+<td>67.6 → 59.9（负载 0.2）</td>
+<td>0.29 → 0.38（+31.0%）</td>
+</tr>
+<tr>
+<td>UGAL-G → T-UGAL-G</td>
+<td>61.2 → 54.2（负载 0.1）</td>
+<td>0.23 → 0.30（+30%）</td>
+</tr>
+</tbody></table>
+<p>这个流量下 UGAL-G 反而不如 PAR。UGAL-G 在源节点上一次性做决定，链路时延较大时，包还在路上，它依据的全局信息就已经过时了；PAR 可以在下一跳修正决定。</p>
+<p><strong>其他流量。</strong> 随机置换流量下改进较小，因为走 VLB 路径的包本来就少：T-UGAL-L 的饱和吞吐为 0.68，UGAL-L 为 0.63；T-UGAL-G 为 0.66，UGAL-G 为 0.59。混合流量下，对抗性成分越多，T-UGAL 的优势越大：dfly(4, 8, 4, 17) 上，75% 均匀加 25% 对抗的流量下 T-PAR 的饱和吞吐比 PAR 高 15%（0.46 对 0.40），比例反过来时高 20%（0.30 对 0.25）。在更大的 dfly(13, 26, 13, 27) 上趋势相同。改变链路时延、缓冲深度、交换机内部加速比和 VC 分配方案，T-UGAL 都稳定地好于对应的 UGAL。</p>
+<p>论文还观察到，T-UGAL 套在 UGAL-L 和 PAR 这类实际可用的方案上，收益比套在理想的 UGAL-G 上更大：VLB 路径变短之后，用本地队列估计整条路径的时延也更准了。</p>
+<h2 id="4-启发"><a href="#4-启发" class="headerlink" title="4. 启发"></a>4. 启发</h2><ul>
+<li><strong>候选路径集合本身是一个设计参数。</strong> UGAL 的性能由“候选集合”和“选择规则”两部分决定，后者被研究得很多，前者长期被当成固定的。<a href="/2026/12/02/HiPINEB2018-ValiantRouting/">Restricted Valiant</a> 和 <a href="/2026/12/02/JPDC2019-ACOR/">ACOR</a> 也在缩短非最短路径，它们是在线、按流量范围或拥塞情况来缩短；T-UGAL 是离线、按拓扑来缩短，两者可以叠加。</li>
+<li><strong>在最大规模拓扑上得到的结论不能直接搬到实际系统上。</strong> 学术评估习惯用每对组只有一条全局链路的最大 Dragonfly，这恰好是路径多样性最紧张的情形。实际系统的组数通常远小于最大值，组间有多条并行链路，最优的路由配置随之改变。链路时延的取值也是如此，1:10 和 1:1.5 会给出不同的结论。</li>
+<li><strong>路径多样性有边际收益递减。</strong> 图 4 的曲线先升后平：多样性够用之后，再加长路径只是多占资源。应当找到“刚好够用”的那个点。</li>
+<li><strong>模型粗筛加仿真定稿是一套可复用的方法。</strong> 前提是最坏流量已知。Dragonfly 满足这个前提，换到别的拓扑上，首先要回答最坏流量是什么。</li>
+<li><strong>全局信息不等于最优。</strong> UGAL-G 常被当作性能上限，但它在源端一次性决策，信息会过时。有链路时延的时候，“在哪里、什么时候做决定”和“知道多少”同样重要。</li>
+</ul>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li>Md Shafayat Rahman, Saptarshi Bhowmik, Yevgeniy Ryasnianskiy, Xin Yuan, Michael Lang. <strong>Topology-Custom UGAL Routing on Dragonfly.</strong> SC 2019. <a target="_blank" rel="noopener" href="https://doi.org/10.1145/3295500.3356208">DOI: 10.1145&#x2F;3295500.3356208</a></li>
+<li>本站笔记：<a href="/2024/04/20/Dragonfly%E6%8B%93%E6%89%91/">Dragonfly 拓扑</a>、<a href="/2026/12/02/ISCA2009-IndirectAdaptiveRouting/">Indirect Adaptive Routing（ISCA 2009）</a>、<a href="/2026/12/02/TMSCS2018-TPR/">TPR（TMSCS 2018）</a>、<a href="/2026/12/02/ICS2020-GlobalLinkArrangement/">Global Link Arrangement（ICS 2020）</a>、<a href="/2026/12/02/ICS2024-EnhancedUGAL/">Enhanced UGAL（ICS 2024）</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="followme">
+  <span>欢迎关注我的其它发布渠道</span>
+
+  <div class="social-list">
+
+      <div class="social-item">
+          <a target="_blank" class="social-link" href="/atom.xml">
+            <span class="icon">
+              <i class="fa fa-rss"></i>
+            </span>
+
+            <span class="label">RSS</span>
+          </a>
+      </div>
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/" rel="tag"># 论文阅读</a>
+              <a href="/tags/SC-2019/" rel="tag"># SC 2019</a>
+              <a href="/tags/T-UGAL/" rel="tag"># T-UGAL</a>
+              <a href="/tags/Dragonfly/" rel="tag"># Dragonfly</a>
+              <a href="/tags/UGAL/" rel="tag"># UGAL</a>
+              <a href="/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/" rel="tag"># 非最短路径路由</a>
+              <a href="/tags/%E8%B7%AF%E7%94%B1%E7%AE%97%E6%B3%95/" rel="tag"># 路由算法</a>
+              <a href="/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/" rel="tag"># 高性能计算</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/02/JPDC2019-ACOR/" rel="prev" title="ACOR：默认走短的非最短路径，注入受阻时再加长">
+                  <i class="fa fa-angle-left"></i> ACOR：默认走短的非最短路径，注入受阻时再加长
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/02/ICS2020-GlobalLinkArrangement/" rel="next" title="实际 Dragonfly 的全局链路排布：每台路由器的全局端口该连到哪里">
+                  实际 Dragonfly 的全局链路排布：每台路由器的全局端口该连到哪里 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Zhengzaishuru</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"zhwang1224/zhwang1224.github.io","issue_term":"pathname","theme":"preferred-color-scheme"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+<div class="knowledge-graph knowledge-graph-sidebar" hidden data-data-url="/graph/data.json">
+  <div class="knowledge-graph-header">
+    <h3 class="sidebar-graph-title"></h3>
+  </div>
+  <div class="knowledge-graph-outer knowledge-graph-outer-sidebar">
+    <div class="graph-container" data-mode="local" data-depth="1" role="img"></div>
+    <button type="button" class="graph-global-btn" aria-label="Open global graph">
+      <svg viewBox="0 0 55 55" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+          s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+          c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+          C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+          c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+          v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+          s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+          C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<div class="graph-global-overlay" hidden>
+  <div class="graph-global-panel" role="dialog" aria-modal="true" aria-labelledby="graph-global-title">
+    <div class="graph-global-toolbar">
+      <h2 id="graph-global-title" class="graph-global-title"></h2>
+      <label class="graph-search">
+        <span class="sr-only"></span>
+        <input type="search" class="graph-search-input" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-tags" checked> <span data-i18n="tags"></span></label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-cats" checked> <span data-i18n="cats"></span></label>
+      <button type="button" class="graph-global-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="graph-container graph-container-global" data-mode="global" data-depth="-1" data-data-url="/graph/data.json" role="img"></div>
+    <div class="graph-zoom-btns">
+      <button type="button" class="graph-zoom-in" aria-label="+">+</button>
+      <button type="button" class="graph-zoom-out" aria-label="-">-</button>
+    </div>
+  </div>
+</div>
+<script src="/js/graph-view.js" defer></script>
+<img src="https://mapmyvisitors.com/map.png?d=0z6rM8EvlBeylymKmr4PTVB4GhLbl_qNPKISkqFFJGg&amp;cl=ffffff" width="1" height="1" alt="" decoding="async" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);border:0;pointer-events:none">
+
+</body>
+</html>

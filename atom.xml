@@ -11,7 +11,343 @@
   <rights>All rights reserved 2026, Zhengzaishuru</rights>
   <subtitle>关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</subtitle>
   <title>正在输入</title>
-  <updated>2026-12-01T11:30:00.000Z</updated>
+  <updated>2026-12-02T15:45:00.000Z</updated>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="TACO 2025" scheme="https://zhwang1224.github.io/tags/TACO-2025/"/>
+    <category term="LIA" scheme="https://zhwang1224.github.io/tags/LIA/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="Valiant 路由" scheme="https://zhwang1224.github.io/tags/Valiant-%E8%B7%AF%E7%94%B1/"/>
+    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
+    <category term="非最短路径路由" scheme="https://zhwang1224.github.io/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/TACO2025-LIA/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/TACO2025-LIA/"/>
+    <published>2026-12-02T15:45:00.000Z</published>
+    <summary>ACM TACO 2025 论文 LIA 阅读笔记。TPR 用计数器判断流量模式，但计数器记录的是“送出去的流量”，饱和后读数下降，路由被误导回最短路径；ACOR 能缩短非最短路径，但要等拥塞传回源端才加长，而且不看流量模式。LIA 用把注入队列积压也算进去的扩展计数器估计“想发的流量”，再利用 Palmtree 全局链路排布的规律，在源交换机本地推算缩短路径会不会压垮中间组的本地链路。对抗性流量下时延比现有源自适应路由最多低 30%，吞吐稳定在 50% 附近，各交换机之间公平。</summary>
+    <title>LIA：用流量计数器判断非最短路径何时可以缩短</title>
+    <updated>2026-12-02T15:45:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="ICS 2024" scheme="https://zhwang1224.github.io/tags/ICS-2024/"/>
+    <category term="UGAL" scheme="https://zhwang1224.github.io/tags/UGAL/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
+    <category term="拥塞感知" scheme="https://zhwang1224.github.io/tags/%E6%8B%A5%E5%A1%9E%E6%84%9F%E7%9F%A5/"/>
+    <category term="非最短路径路由" scheme="https://zhwang1224.github.io/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/ICS2024-EnhancedUGAL/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/ICS2024-EnhancedUGAL/"/>
+    <published>2026-12-02T15:40:00.000Z</published>
+    <summary>ICS 2024 论文 Enhanced UGAL Routing Schemes for Dragonfly Networks 阅读笔记。UGAL-L 用“本地队列长度 × 跳数”估计路径时延，等于假设全局链路的负载与本地链路相同；多台路由器的流共用同一条全局链路时，最短路径的时延被系统性低估，造成持续拥塞。论文在最短路径的估计式里加入竞争因子 C（组内有多少台路由器正在向同一个目的组发流量），只用本地计数器就能得到。shift 流量下 UGAL-LE 的饱和吞吐比 UGAL-L 高 37%–58%，与 DGB 结合的 EDGB 也再提高 6%–14%。</summary>
+    <title>Enhanced UGAL：给最短路径的时延估计补上一个竞争项</title>
+    <updated>2026-12-02T15:40:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="SC 2022" scheme="https://zhwang1224.github.io/tags/SC-2022/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
+    <category term="强化学习" scheme="https://zhwang1224.github.io/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/"/>
+    <category term="Q-adaptive" scheme="https://zhwang1224.github.io/tags/Q-adaptive/"/>
+    <category term="性能模拟" scheme="https://zhwang1224.github.io/tags/%E6%80%A7%E8%83%BD%E6%A8%A1%E6%8B%9F/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/SC2022-WorkloadInterference/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/SC2022-WorkloadInterference/"/>
+    <published>2026-12-02T15:35:00.000Z</published>
+    <summary>SC 2022 论文 Study of Workload Interference with Intelligent Routing on Dragonfly 阅读笔记。Dragonfly 的链路由所有作业共享，生产系统上应用的减速可达 70%。论文用 SST 在 1,056 节点的 Dragonfly 上同时运行多个应用，比较 UGAL、PAR 与基于强化学习的 Q-adaptive，并用“消息注入率”和“峰值入网量”两个指标刻画应用的通信强度：注入率高的应用拖慢注入率低的，峰值入网量大的应用不怕干扰；Q-adaptive 把被干扰应用的通信时间最多缩短 42.63%。</summary>
+    <title>Dragonfly 上的作业间干扰：智能路由能缓解多少</title>
+    <updated>2026-12-02T15:35:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="ISCA 2022" scheme="https://zhwang1224.github.io/tags/ISCA-2022/"/>
+    <category term="DGB" scheme="https://zhwang1224.github.io/tags/DGB/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="UGAL" scheme="https://zhwang1224.github.io/tags/UGAL/"/>
+    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
+    <category term="拥塞感知" scheme="https://zhwang1224.github.io/tags/%E6%8B%A5%E5%A1%9E%E6%84%9F%E7%9F%A5/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/ISCA2022-DGB/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/ISCA2022-DGB/"/>
+    <published>2026-12-02T15:30:00.000Z</published>
+    <summary>ISCA 2022 论文 Dynamic Global Adaptive Routing in High-Radix Networks 阅读笔记。UGAL 判据里的偏置以往是固定的，而最优偏置随流量模式、负载、拓扑和链路时延变化；把非最短队列取平均的做法在对称流量下有效，在多作业共存的非对称流量下吞吐却退化到接近最短路由。DGB 为每个非最短端口维护一个偏置，用目的端回传的排队时延做在线梯度下降，路由决策仍用本地队列：非对称流量下吞吐比现有最好的方案高 65%，对称流量下持平。</summary>
+    <title>DGB：用梯度下降在线调整 UGAL 的偏置</title>
+    <updated>2026-12-02T15:30:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="HPDC 2021" scheme="https://zhwang1224.github.io/tags/HPDC-2021/"/>
+    <category term="Q-adaptive" scheme="https://zhwang1224.github.io/tags/Q-adaptive/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
+    <category term="强化学习" scheme="https://zhwang1224.github.io/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/"/>
+    <category term="拥塞感知" scheme="https://zhwang1224.github.io/tags/%E6%8B%A5%E5%A1%9E%E6%84%9F%E7%9F%A5/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/HPDC2021-Q-adaptive/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/HPDC2021-Q-adaptive/"/>
+    <published>2026-12-02T15:25:00.000Z</published>
+    <summary>HPDC 2021 论文 Q-adaptive 阅读笔记。UGAL、PAR 用本地队列占用估计整条路径的拥塞，看不到几跳之外的情况。Q-adaptive 把每台路由器当作独立的强化学习智能体，用一张按“目的组 × 源节点”索引的两级 Q 表记录从各端口送达的预计时间，只在源路由器和第一台中间组路由器上做决策，保证 5 跳内送达；Q 值用正负两个学习率更新。在 1,056 节点的 Dragonfly 上吞吐最多提高 10.5%，平均时延最多降低到 1/5.2，ADV+1 下甚至超过 VALn。</summary>
+    <title>Q-adaptive：让每台路由器用 Q 表自己学会在 Dragonfly 上选路</title>
+    <updated>2026-12-02T15:25:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="ICS 2020" scheme="https://zhwang1224.github.io/tags/ICS-2020/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="网络拓扑" scheme="https://zhwang1224.github.io/tags/%E7%BD%91%E7%BB%9C%E6%8B%93%E6%89%91/"/>
+    <category term="全局链路" scheme="https://zhwang1224.github.io/tags/%E5%85%A8%E5%B1%80%E9%93%BE%E8%B7%AF/"/>
+    <category term="组间互连" scheme="https://zhwang1224.github.io/tags/%E7%BB%84%E9%97%B4%E4%BA%92%E8%BF%9E/"/>
+    <category term="UGAL" scheme="https://zhwang1224.github.io/tags/UGAL/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/ICS2020-GlobalLinkArrangement/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/ICS2020-GlobalLinkArrangement/"/>
+    <published>2026-12-02T15:20:00.000Z</published>
+    <summary>ICS 2020 论文 Global Link Arrangement for Practical Dragonfly 阅读笔记。此前的结论是全局链路带宽与本地链路相近时，absolute、relative、circulant 等排布方式对性能几乎没有影响。论文指出这个结论只对每对组一条链路的最大规模 Dragonfly 成立；实际系统每对组之间有多条链路，一台路由器的 h 条全局链路是并行连到同一台路由器，还是分散到多个组，此前没有被规定。把链路分散到多个组，随机置换流量下吞吐最多高 34.6%，但在 shift 对抗性流量下会触发 UGAL 的一种病态行为。</summary>
+    <title>实际 Dragonfly 的全局链路排布：每台路由器的全局端口该连到哪里</title>
+    <updated>2026-12-02T15:20:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="SC 2019" scheme="https://zhwang1224.github.io/tags/SC-2019/"/>
+    <category term="T-UGAL" scheme="https://zhwang1224.github.io/tags/T-UGAL/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="UGAL" scheme="https://zhwang1224.github.io/tags/UGAL/"/>
+    <category term="非最短路径路由" scheme="https://zhwang1224.github.io/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/"/>
+    <category term="路由算法" scheme="https://zhwang1224.github.io/tags/%E8%B7%AF%E7%94%B1%E7%AE%97%E6%B3%95/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/SC2019-T-UGAL/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/SC2019-T-UGAL/"/>
+    <published>2026-12-02T15:15:00.000Z</published>
+    <summary>SC 2019 论文 Topology-Custom UGAL Routing on Dragonfly 阅读笔记。UGAL 的 VLB 候选路径总是“随机选一台中间交换机”，典型长度 6 跳，对所有 Dragonfly 都一样。但实际系统的组数往往远小于最大值，每对组之间有多条全局链路，3–5 跳的 VLB 路径已经能提供足够的路径多样性。T-UGAL 用吞吐模型加仿真为每个拓扑离线挑出一个更短的 VLB 子集：在 9 个组的拓扑上，对抗性流量下 T-PAR 的饱和吞吐比 PAR 高 31%。</summary>
+    <title>T-UGAL：按拓扑定制 UGAL 的非最短候选路径</title>
+    <updated>2026-12-02T15:15:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="JPDC 2019" scheme="https://zhwang1224.github.io/tags/JPDC-2019/"/>
+    <category term="ACOR" scheme="https://zhwang1224.github.io/tags/ACOR/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="Valiant 路由" scheme="https://zhwang1224.github.io/tags/Valiant-%E8%B7%AF%E7%94%B1/"/>
+    <category term="非最短路径路由" scheme="https://zhwang1224.github.io/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/"/>
+    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/JPDC2019-ACOR/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/JPDC2019-ACOR/"/>
+    <published>2026-12-02T15:10:00.000Z</published>
+    <summary>JPDC 2019 论文 ACOR 阅读笔记。Dragonfly 上 Valiant 的前半段路径有四种写法，越短时延越低，但三种较短的写法各自在某种病态流量下出问题，于是通常只能用最长的那种。ACOR 把这些策略按路径长度排成序列，默认用最短的，以“注入时被堵住、需要重算中间节点的次数”作为升级到更长路径的信号，并用带迟滞的阈值保持稳定。它不测量拥塞程度，吞吐与完整 Valiant 持平，基础时延最多降低 28%；与 Piggyback 结合后低负载时延最多降低 25.5%。</summary>
+    <title>ACOR：默认走短的非最短路径，注入受阻时再加长</title>
+    <updated>2026-12-02T15:10:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="TMSCS 2018" scheme="https://zhwang1224.github.io/tags/TMSCS-2018/"/>
+    <category term="TPR" scheme="https://zhwang1224.github.io/tags/TPR/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="UGAL" scheme="https://zhwang1224.github.io/tags/UGAL/"/>
+    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
+    <category term="非最短路径路由" scheme="https://zhwang1224.github.io/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/TMSCS2018-TPR/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/TMSCS2018-TPR/"/>
+    <published>2026-12-02T15:05:00.000Z</published>
+    <summary>IEEE TMSCS 2018 论文 TPR 阅读笔记。UGAL 只看链路负载做决策：同样长的队列，可能来自重负载的均匀流量，也可能来自轻负载的对抗性流量，而两者需要相反的处理；偏置常数 T 又没有一个对所有流量都合适的取值。TPR 在每台路由器上用计数器统计本地流量的目的分布和过境流量，把流量分成良性、混合、对抗三档，在 3×3 个区间里分别使用 MIN、不同偏置的 UGAL-L 或 VLB。在 Cray Cascade 上，它只用本地信息就接近了拥有全局信息的 UGAL-G。</summary>
+    <title>TPR：先判断流量模式，再决定 UGAL 偏向哪一边</title>
+    <updated>2026-12-02T15:05:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="HiPINEB 2018" scheme="https://zhwang1224.github.io/tags/HiPINEB-2018/"/>
+    <category term="Valiant 路由" scheme="https://zhwang1224.github.io/tags/Valiant-%E8%B7%AF%E7%94%B1/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="非最短路径路由" scheme="https://zhwang1224.github.io/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/"/>
+    <category term="路由算法" scheme="https://zhwang1224.github.io/tags/%E8%B7%AF%E7%94%B1%E7%AE%97%E6%B3%95/"/>
+    <category term="负载均衡" scheme="https://zhwang1224.github.io/tags/%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/HiPINEB2018-ValiantRouting/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/HiPINEB2018-ValiantRouting/"/>
+    <published>2026-12-02T15:00:00.000Z</published>
+    <summary>HiPINEB 2018 论文 Analysis and Improvement of Valiant Routing in Low-Diameter Networks 阅读笔记。Valiant 在全网范围内随机选中间交换机，对组内流量来说是白白出组再回来；选定之后如果通往中间节点的端口被堵住，包只能在注入队列里等。论文提出 Restricted Valiant（源和目的在同一分区时只在分区内随机）和注入时重算中间节点两项改进：组内对抗性流量下吞吐从不足 50% 提高到接近 100%，时延降低 69.9%；重算使时延再降最多 11.4%。</summary>
+    <title>Valiant 路由的分析与改进：受限随机化与中间节点重算</title>
+    <updated>2026-12-02T15:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="IPDPS 2015" scheme="https://zhwang1224.github.io/tags/IPDPS-2015/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
+    <category term="非最短路径路由" scheme="https://zhwang1224.github.io/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/"/>
+    <category term="拥塞感知" scheme="https://zhwang1224.github.io/tags/%E6%8B%A5%E5%A1%9E%E6%84%9F%E7%9F%A5/"/>
+    <category term="高基数路由器" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E5%9F%BA%E6%95%B0%E8%B7%AF%E7%94%B1%E5%99%A8/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/IPDPS2015-ContentionBasedRouting/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/IPDPS2015-ContentionBasedRouting/"/>
+    <published>2026-12-02T14:55:00.000Z</published>
+    <summary>IPDPS 2015 论文 Contention-Based Nonminimal Adaptive Routing in High-Radix Networks 阅读笔记。以队列占用（credit）触发绕行有四个固有缺陷：粒度粗、在途流量带来不确定性、要先把队列填满才有反应、存在反馈环导致振荡。论文改为统计“有多少个包想走这个输出端口”的竞争计数器，判据与缓冲大小无关：均匀流量下时延与最短路由一致，流量突变后约 10 个周期完成切换，credit 方案需要约 100 个周期。</summary>
+    <title>基于竞争的非最短自适应路由：用需求而不是队列占用触发绕行</title>
+    <updated>2026-12-02T14:55:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="HPCA 2015" scheme="https://zhwang1224.github.io/tags/HPCA-2015/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
+    <category term="拥塞感知" scheme="https://zhwang1224.github.io/tags/%E6%8B%A5%E5%A1%9E%E6%84%9F%E7%9F%A5/"/>
+    <category term="非最短路径路由" scheme="https://zhwang1224.github.io/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/"/>
+    <category term="UGAL" scheme="https://zhwang1224.github.io/tags/UGAL/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/HPCA2015-FarEndCongestion/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/HPCA2015-FarEndCongestion/"/>
+    <published>2026-12-02T14:50:00.000Z</published>
+    <summary>HPCA 2015 论文 Overcoming Far-end Congestion in Large-Scale Networks 阅读笔记。此前的自适应路由只考虑本路由器和下游路由器的拥塞。论文指出，长链路上在途的包和 credit 会让本地 credit 计数虚高，形成并不存在的“幻象拥塞”，低负载下反而大量绕行；队列的随机波动又造成瞬时拥塞。用 2L 长度的历史窗口、本地队列均值和加在队列长度上的偏移量修正 PAR 后，均匀流量吞吐提高 60% 以上，与最短路由相差 5% 以内。</summary>
+    <title>远端拥塞：长链路上的幻象拥塞与瞬时拥塞</title>
+    <updated>2026-12-02T14:50:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="ICPP 2013" scheme="https://zhwang1224.github.io/tags/ICPP-2013/"/>
+    <category term="RLM" scheme="https://zhwang1224.github.io/tags/RLM/"/>
+    <category term="OLM" scheme="https://zhwang1224.github.io/tags/OLM/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
+    <category term="死锁避免" scheme="https://zhwang1224.github.io/tags/%E6%AD%BB%E9%94%81%E9%81%BF%E5%85%8D/"/>
+    <category term="无死锁路由" scheme="https://zhwang1224.github.io/tags/%E6%97%A0%E6%AD%BB%E9%94%81%E8%B7%AF%E7%94%B1/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/ICPP2013-RLM-OLM/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/ICPP2013-RLM-OLM/"/>
+    <published>2026-12-02T14:45:00.000Z</published>
+    <summary>ICPP 2013 论文 Efficient Routing Mechanisms for Dragonfly Networks 阅读笔记。Dragonfly 要同时支持全局和本地绕行，按 VC 递增顺序避免死锁需要本地 6 个 VC；OFAR 的逃逸环容量小、不支持 wormhole。论文提出两种只用 3/2 个 VC 的方案：RLM 用 parity-sign 规则限制组内两跳路径，从构造上消除环路；OLM 允许环路依赖出现，但保证每个包始终留有一条 VC 递增的逃逸路径。两者的突发消化时间约为 PB 的 36%–43%。</summary>
+    <title>RLM 与 OLM：不增加 VC 的 Dragonfly 本地绕行</title>
+    <updated>2026-12-02T14:45:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="ICPP 2012" scheme="https://zhwang1224.github.io/tags/ICPP-2012/"/>
+    <category term="OFAR" scheme="https://zhwang1224.github.io/tags/OFAR/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
+    <category term="非最短路径路由" scheme="https://zhwang1224.github.io/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/"/>
+    <category term="死锁避免" scheme="https://zhwang1224.github.io/tags/%E6%AD%BB%E9%94%81%E9%81%BF%E5%85%8D/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/ICPP2012-OFAR/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/ICPP2012-OFAR/"/>
+    <published>2026-12-02T14:40:00.000Z</published>
+    <summary>ICPP 2012 论文 OFAR 阅读笔记。此前的 Dragonfly 路由只考虑全局链路饱和，并且靠 VC 递增顺序避免死锁，路径在注入时就定死。论文指出 Valiant 路由下中间组的本地链路同样会饱和，把吞吐限制在 1/h。OFAR 用带 bubble 流控的 Hamiltonian 逃逸环避免死锁，让每一跳都能按本地 credit 做本地或全局绕行：最坏流量下吞吐从 0.166 提高到 0.36，突发流量的消化时间平均为 PB 的 0.695。</summary>
+    <title>OFAR：把路由自由度从死锁避免中解耦的在途自适应路由</title>
+    <updated>2026-12-02T14:40:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="ISCA 2009" scheme="https://zhwang1224.github.io/tags/ISCA-2009/"/>
+    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
+    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
+    <category term="非最短路径路由" scheme="https://zhwang1224.github.io/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/"/>
+    <category term="拥塞感知" scheme="https://zhwang1224.github.io/tags/%E6%8B%A5%E5%A1%9E%E6%84%9F%E7%9F%A5/"/>
+    <category term="UGAL" scheme="https://zhwang1224.github.io/tags/UGAL/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/ISCA2009-IndirectAdaptiveRouting/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/ISCA2009-IndirectAdaptiveRouting/"/>
+    <published>2026-12-02T14:35:00.000Z</published>
+    <summary>ISCA 2009 论文阅读笔记。UGAL 用源路由器的本地队列推断全局链路的拥塞，但 Dragonfly 的背压很软，要先牺牲一批包把中间的深队列填满，源路由器才能感知到拥塞。论文提出间接自适应路由，用源路由器上看不到的信息做决策，比较了 CRT、PAR、PB、RES 四种方法：PB 稳态时延最低且存储开销不到 1%，PAR 对流量突变响应最快。</summary>
+    <title>Indirect Adaptive Routing：Dragonfly 上的 CRT、PAR、PB 与 RES</title>
+    <updated>2026-12-02T14:35:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="ISCA 2006" scheme="https://zhwang1224.github.io/tags/ISCA-2006/"/>
+    <category term="BlackWidow" scheme="https://zhwang1224.github.io/tags/BlackWidow/"/>
+    <category term="高基数路由器" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E5%9F%BA%E6%95%B0%E8%B7%AF%E7%94%B1%E5%99%A8/"/>
+    <category term="高基数网络" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E5%9F%BA%E6%95%B0%E7%BD%91%E7%BB%9C/"/>
+    <category term="网络拓扑" scheme="https://zhwang1224.github.io/tags/%E7%BD%91%E7%BB%9C%E6%8B%93%E6%89%91/"/>
+    <category term="路由器微架构" scheme="https://zhwang1224.github.io/tags/%E8%B7%AF%E7%94%B1%E5%99%A8%E5%BE%AE%E6%9E%B6%E6%9E%84/"/>
+    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/02/ISCA2006-BlackWidow/</id>
+    <link href="https://zhwang1224.github.io/2026/12/02/ISCA2006-BlackWidow/"/>
+    <published>2026-12-02T14:30:00.000Z</published>
+    <summary>ISCA 2006 论文 BlackWidow 阅读笔记。此前十五年的大规模机器大多采用低基数 torus，跳数随规模增长；而路由器总带宽涨了近三个数量级，包长却没变。BlackWidow 用 64 端口的 YARC 路由器搭出带 sidelink 的折叠 Clos，32K 处理器最坏 7 跳；YARC 用 8×8 tile 阵列的分层交叉开关把高基数路由器做进 90 nm ASIC。与 3-D torus 相比，零负载时延在 30720 节点时低 4× 以上。</summary>
+    <title>BlackWidow：Cray 的 radix-64 折叠 Clos 网络与 YARC 路由器</title>
+    <updated>2026-12-02T14:30:00.000Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Zhengzaishuru</name>
@@ -83,312 +419,5 @@
     <summary>用 7 张图梳理 PD 分离推理中 KVCache 的传输与计算方式：从共置执行、整体传输（DistServe）、逐层传输（Splitwise）到逐层载入与写回（Mooncake），再把 vLLM、SGLang、LMCache、NVIDIA Dynamo、NIXL 与 Mooncake 的开源实现归纳为四类方法。</summary>
     <title>KVCache 传输与计算方式的演进：从整体传输到逐层载入与写回</title>
     <updated>2026-11-27T04:42:07.225Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="人工智能系统" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="ARK" scheme="https://zhwang1224.github.io/tags/ARK/"/>
-    <category term="大模型推理" scheme="https://zhwang1224.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/"/>
-    <category term="Prefill-Decode 分离" scheme="https://zhwang1224.github.io/tags/Prefill-Decode-%E5%88%86%E7%A6%BB/"/>
-    <category term="KV Cache" scheme="https://zhwang1224.github.io/tags/KV-Cache/"/>
-    <category term="负载均衡" scheme="https://zhwang1224.github.io/tags/%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1/"/>
-    <category term="ECMP" scheme="https://zhwang1224.github.io/tags/ECMP/"/>
-    <id>https://zhwang1224.github.io/2026/11/25/NAIC2026-ARK/</id>
-    <link href="https://zhwang1224.github.io/2026/11/25/NAIC2026-ARK/"/>
-    <published>2026-11-25T11:45:00.000Z</published>
-    <summary>NAIC 2026（SIGCOMM 2026 Workshop）论文 ARK 阅读笔记。PD 分离推理中的 KV Cache 传输是持续数百毫秒到数秒的巨型大象流，ECMP 哈希冲突会让部分 spine 过载而其他 spine 空闲。ARK 利用“KV 流在准入时即已知、寿命足以摊销协调”这两点，让每台主机维护一份复制的 spine 预留表，通过选择源端口让 ECMP 把并发流哈希到不同 spine，不改交换机、不引入乱序。分组级仿真中平均 / P95 FCT 最多降低 27.3% / 34.0%，平均 TTFT 最多降低 12.9%。</summary>
-    <title>ARK：在主机侧预留路径，避开 KV Cache 大流的 ECMP 冲突</title>
-    <updated>2026-11-25T11:49:26.950Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="人工智能系统" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="DualPath" scheme="https://zhwang1224.github.io/tags/DualPath/"/>
-    <category term="大模型推理" scheme="https://zhwang1224.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/"/>
-    <category term="Prefill-Decode 分离" scheme="https://zhwang1224.github.io/tags/Prefill-Decode-%E5%88%86%E7%A6%BB/"/>
-    <category term="KV Cache" scheme="https://zhwang1224.github.io/tags/KV-Cache/"/>
-    <category term="RDMA" scheme="https://zhwang1224.github.io/tags/RDMA/"/>
-    <category term="Agentic 推理" scheme="https://zhwang1224.github.io/tags/Agentic-%E6%8E%A8%E7%90%86/"/>
-    <id>https://zhwang1224.github.io/2026/11/25/SIGCOMM2026-DualPath/</id>
-    <link href="https://zhwang1224.github.io/2026/11/25/SIGCOMM2026-DualPath/"/>
-    <published>2026-11-25T07:00:00.000Z</published>
-    <summary>SIGCOMM 2026 论文 DualPath 阅读笔记。Agentic 多轮推理的 KV-Cache 命中率接近 99%，瓶颈从 GPU 计算转移到 Prefill 节点的存储网卡，而 Decode 节点的存储网卡基本闲置。DualPath 增加一条“存储 → Decode → Prefill”的加载路径，借计算网络的空闲带宽把 KV-Cache 转给 Prefill，并配合 InfiniBand VL 流量隔离与负载感知调度，离线推理吞吐最高提升 1.87×，在线服务吞吐平均提升 1.96×。</summary>
-    <title>DualPath：借用 Decode 节点的存储带宽加载 KV-Cache</title>
-    <updated>2026-11-25T07:21:56.531Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="人工智能系统" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="Mooncake" scheme="https://zhwang1224.github.io/tags/Mooncake/"/>
-    <category term="大模型推理" scheme="https://zhwang1224.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/"/>
-    <category term="Prefill-Decode 分离" scheme="https://zhwang1224.github.io/tags/Prefill-Decode-%E5%88%86%E7%A6%BB/"/>
-    <category term="KV Cache" scheme="https://zhwang1224.github.io/tags/KV-Cache/"/>
-    <category term="RDMA" scheme="https://zhwang1224.github.io/tags/RDMA/"/>
-    <id>https://zhwang1224.github.io/2026/11/24/FAST2025-Mooncake/</id>
-    <link href="https://zhwang1224.github.io/2026/11/24/FAST2025-Mooncake/"/>
-    <published>2026-11-24T12:30:00.000Z</published>
-    <summary>FAST 2025 论文 Mooncake 阅读笔记。Mooncake 是 Kimi 的推理服务平台，在 Prefill/Decode 分离的基础上，把 GPU 集群中闲置的 CPU、DRAM、SSD 和 RDMA 网卡组织成分布式 KVCache 池，并围绕 KVCache 的分布做全局调度，以更多的存储换取更少的 Prefill 计算。</summary>
-    <title>Mooncake：以 KVCache 为中心的分离式推理架构</title>
-    <updated>2026-11-24T12:44:48.280Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="人工智能系统" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="Splitwise" scheme="https://zhwang1224.github.io/tags/Splitwise/"/>
-    <category term="大模型推理" scheme="https://zhwang1224.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/"/>
-    <category term="Prefill-Decode 分离" scheme="https://zhwang1224.github.io/tags/Prefill-Decode-%E5%88%86%E7%A6%BB/"/>
-    <category term="异构 GPU" scheme="https://zhwang1224.github.io/tags/%E5%BC%82%E6%9E%84-GPU/"/>
-    <category term="KV Cache" scheme="https://zhwang1224.github.io/tags/KV-Cache/"/>
-    <id>https://zhwang1224.github.io/2026/11/23/ISCA2024-Splitwise/</id>
-    <link href="https://zhwang1224.github.io/2026/11/23/ISCA2024-Splitwise/"/>
-    <published>2026-11-23T14:25:00.000Z</published>
-    <summary>ISCA 2024 论文 Splitwise 阅读笔记。论文基于 Azure 生产 trace 刻画 Prompt 与 Token 两个阶段在批处理、显存、功耗和硬件敏感度上的差异，提出把两个阶段拆分到不同机器，并据此设计同构与异构集群，在吞吐、成本、功耗三个目标之间取舍。</summary>
-    <title>Splitwise：按推理阶段拆分机器，面向成本与功耗设计集群</title>
-    <updated>2026-11-23T14:26:09.221Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="人工智能系统" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="DistServe" scheme="https://zhwang1224.github.io/tags/DistServe/"/>
-    <category term="大模型推理" scheme="https://zhwang1224.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/"/>
-    <category term="Prefill-Decode 分离" scheme="https://zhwang1224.github.io/tags/Prefill-Decode-%E5%88%86%E7%A6%BB/"/>
-    <category term="Goodput" scheme="https://zhwang1224.github.io/tags/Goodput/"/>
-    <category term="KV Cache" scheme="https://zhwang1224.github.io/tags/KV-Cache/"/>
-    <id>https://zhwang1224.github.io/2026/11/23/OSDI2024-DistServe/</id>
-    <link href="https://zhwang1224.github.io/2026/11/23/OSDI2024-DistServe/"/>
-    <published>2026-11-23T08:20:00.000Z</published>
-    <summary>OSDI 2024 论文 DistServe 阅读笔记。论文指出 Prefill 与 Decode 混部会带来相互干扰和资源耦合，提出 PD 分离并以 per-GPU goodput 为目标自动搜索两阶段的并行策略与部署方案，在三类应用上相对 vLLM 最高支撑 7.4× 请求速率或 12.6× 更严格的 SLO。</summary>
-    <title>DistServe：把 Prefill 和 Decode 拆到不同 GPU 上</title>
-    <updated>2026-11-23T08:34:42.561Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="人工智能系统" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="xMaaS" scheme="https://zhwang1224.github.io/tags/xMaaS/"/>
-    <category term="大模型推理" scheme="https://zhwang1224.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/"/>
-    <category term="生产 Trace" scheme="https://zhwang1224.github.io/tags/%E7%94%9F%E4%BA%A7-Trace/"/>
-    <category term="异构 GPU" scheme="https://zhwang1224.github.io/tags/%E5%BC%82%E6%9E%84-GPU/"/>
-    <category term="Prefill-Decode 分离" scheme="https://zhwang1224.github.io/tags/Prefill-Decode-%E5%88%86%E7%A6%BB/"/>
-    <category term="KV Cache" scheme="https://zhwang1224.github.io/tags/KV-Cache/"/>
-    <id>https://zhwang1224.github.io/2026/11/20/ATC2026-MaaS-in-the-Wild/</id>
-    <link href="https://zhwang1224.github.io/2026/11/20/ATC2026-MaaS-in-the-Wild/"/>
-    <published>2026-11-20T08:44:13.000Z</published>
-    <summary>SIGOPS ATC 2026 Best Paper 阅读笔记。基于阿里 xMaaS 平台六个月、101,499 张 GPU、30 种 GPU 型号的生产 LLM 推理 trace，从集群、应用、模型三层回答 GPU 如何被供给、分配、占用和使用，并归纳显存超额预留、异构资源管理、PD 分离适用性三个开放问题。</summary>
-    <title>阿里 xMaaS 生产 Trace 解读</title>
-    <updated>2026-11-20T09:38:59.909Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
-    <category term="芯粒与先进封装" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E8%8A%AF%E7%B2%92%E4%B8%8E%E5%85%88%E8%BF%9B%E5%B0%81%E8%A3%85/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="Chiplet" scheme="https://zhwang1224.github.io/tags/Chiplet/"/>
-    <category term="成本模型" scheme="https://zhwang1224.github.io/tags/%E6%88%90%E6%9C%AC%E6%A8%A1%E5%9E%8B/"/>
-    <category term="冗余设计" scheme="https://zhwang1224.github.io/tags/%E5%86%97%E4%BD%99%E8%AE%BE%E8%AE%A1/"/>
-    <category term="可靠性" scheme="https://zhwang1224.github.io/tags/%E5%8F%AF%E9%9D%A0%E6%80%A7/"/>
-    <id>https://zhwang1224.github.io/2026/10/26/lifecycle-cost-effectiveness-chiplet-redundancy/</id>
-    <link href="https://zhwang1224.github.io/2026/10/26/lifecycle-cost-effectiveness-chiplet-redundancy/"/>
-    <published>2026-10-25T16:00:00.000Z</published>
-    <summary>以 LCE 衡量寿命内单位计算能力的摊销成本，整理模块、路由与芯粒冗余的建模方法、协同收益及实验结果。</summary>
-    <title>冗余增强型多芯粒架构的全生命周期成本效益建模：论文笔记</title>
-    <updated>2026-10-26T12:48:07.057Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
-    <category term="芯粒与先进封装" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E8%8A%AF%E7%B2%92%E4%B8%8E%E5%85%88%E8%BF%9B%E5%B0%81%E8%A3%85/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="DAC 2023" scheme="https://zhwang1224.github.io/tags/DAC-2023/"/>
-    <category term="Chiplet" scheme="https://zhwang1224.github.io/tags/Chiplet/"/>
-    <category term="成本模型" scheme="https://zhwang1224.github.io/tags/%E6%88%90%E6%9C%AC%E6%A8%A1%E5%9E%8B/"/>
-    <category term="组装良率" scheme="https://zhwang1224.github.io/tags/%E7%BB%84%E8%A3%85%E8%89%AF%E7%8E%87/"/>
-    <category term="ESD" scheme="https://zhwang1224.github.io/tags/ESD/"/>
-    <id>https://zhwang1224.github.io/2026/10/15/ChipletsHowSmall/</id>
-    <link href="https://zhwang1224.github.io/2026/10/15/ChipletsHowSmall/"/>
-    <published>2026-10-15T09:16:44.000Z</published>
-    <summary>阅读 DAC 2023 论文 Chiplets: How Small is too Small?，从裸片良率、光刻曝光场利用率、组装时间与良率以及 IO 面积和功耗，分析最优芯粒尺寸及其适用边界。</summary>
-    <title>芯粒多小才合适：良率、组装与 IO 开销的成本权衡</title>
-    <updated>2026-10-15T09:20:14.625Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="AI Infra" scheme="https://zhwang1224.github.io/categories/AI-Infra/"/>
-    <category term="数值计算" scheme="https://zhwang1224.github.io/categories/AI-Infra/%E6%95%B0%E5%80%BC%E8%AE%A1%E7%AE%97/"/>
-    <category term="浮点数" scheme="https://zhwang1224.github.io/tags/%E6%B5%AE%E7%82%B9%E6%95%B0/"/>
-    <category term="FP16" scheme="https://zhwang1224.github.io/tags/FP16/"/>
-    <category term="BF16" scheme="https://zhwang1224.github.io/tags/BF16/"/>
-    <category term="FP32" scheme="https://zhwang1224.github.io/tags/FP32/"/>
-    <category term="混合精度" scheme="https://zhwang1224.github.io/tags/%E6%B7%B7%E5%90%88%E7%B2%BE%E5%BA%A6/"/>
-    <category term="AI 算力" scheme="https://zhwang1224.github.io/tags/AI-%E7%AE%97%E5%8A%9B/"/>
-    <id>https://zhwang1224.github.io/2026/10/13/AI-FP%E4%B8%8EBF%E6%B5%AE%E7%82%B9%E6%A0%BC%E5%BC%8F/</id>
-    <link href="https://zhwang1224.github.io/2026/10/13/AI-FP%E4%B8%8EBF%E6%B5%AE%E7%82%B9%E6%A0%BC%E5%BC%8F/"/>
-    <published>2026-10-12T16:00:00.000Z</published>
-    <summary>用位分配与舍入实例说明 FP16、BF16、FP32 的范围和精度，介绍混合精度、TF32、FP8，以及比较 FLOPS 时需要统一的口径。</summary>
-    <title>FP 与 BF：读懂浮点格式和 AI 算力</title>
-    <updated>2026-10-13T10:57:25.185Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="算法与数据结构" scheme="https://zhwang1224.github.io/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/"/>
-    <category term="LeetCode Hot 100" scheme="https://zhwang1224.github.io/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/LeetCode-Hot-100/"/>
-    <category term="LeetCode" scheme="https://zhwang1224.github.io/tags/LeetCode/"/>
-    <category term="Hot 100" scheme="https://zhwang1224.github.io/tags/Hot-100/"/>
-    <category term="栈" scheme="https://zhwang1224.github.io/tags/%E6%A0%88/"/>
-    <category term="单调栈" scheme="https://zhwang1224.github.io/tags/%E5%8D%95%E8%B0%83%E6%A0%88/"/>
-    <category term="堆" scheme="https://zhwang1224.github.io/tags/%E5%A0%86/"/>
-    <category term="优先队列" scheme="https://zhwang1224.github.io/tags/%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97/"/>
-    <category term="计数" scheme="https://zhwang1224.github.io/tags/%E8%AE%A1%E6%95%B0/"/>
-    <category term="桶排序" scheme="https://zhwang1224.github.io/tags/%E6%A1%B6%E6%8E%92%E5%BA%8F/"/>
-    <category term="哈希表" scheme="https://zhwang1224.github.io/tags/%E5%93%88%E5%B8%8C%E8%A1%A8/"/>
-    <category term="C++" scheme="https://zhwang1224.github.io/tags/C/"/>
-    <id>https://zhwang1224.github.io/2026/10/09/Algorithm-Hot100-%E6%A0%88%E4%B8%8E%E5%A0%86/</id>
-    <link href="https://zhwang1224.github.io/2026/10/09/Algorithm-Hot100-%E6%A0%88%E4%B8%8E%E5%A0%86/"/>
-    <published>2026-10-09T13:42:23.000Z</published>
-    <summary>LeetCode Hot 100 栈与堆专题，包括有效的括号、最小栈、字符串解码、每日温度、柱状图中最大的矩形、数组中的第 K 个最大元素、前 K 个高频元素与数据流的中位数。</summary>
-    <title>Algorithm-Hot100-栈与堆</title>
-    <updated>2026-10-09T13:50:20.993Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="算法与数据结构" scheme="https://zhwang1224.github.io/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/"/>
-    <category term="LeetCode Hot 100" scheme="https://zhwang1224.github.io/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/LeetCode-Hot-100/"/>
-    <category term="LeetCode" scheme="https://zhwang1224.github.io/tags/LeetCode/"/>
-    <category term="Hot 100" scheme="https://zhwang1224.github.io/tags/Hot-100/"/>
-    <category term="二分查找" scheme="https://zhwang1224.github.io/tags/%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/"/>
-    <category term="数组" scheme="https://zhwang1224.github.io/tags/%E6%95%B0%E7%BB%84/"/>
-    <category term="矩阵" scheme="https://zhwang1224.github.io/tags/%E7%9F%A9%E9%98%B5/"/>
-    <category term="C++" scheme="https://zhwang1224.github.io/tags/C/"/>
-    <id>https://zhwang1224.github.io/2026/10/02/Algorithm-Hot100-%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/</id>
-    <link href="https://zhwang1224.github.io/2026/10/02/Algorithm-Hot100-%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/"/>
-    <published>2026-10-02T07:00:00.000Z</published>
-    <summary>LeetCode Hot 100 二分查找专题，包括搜索插入位置、搜索二维矩阵、查找元素的第一个和最后一个位置、搜索旋转排序数组、寻找旋转排序数组中的最小值与两个正序数组的中位数。</summary>
-    <title>Algorithm-Hot100-二分查找</title>
-    <updated>2026-10-02T06:23:36.812Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="算法与数据结构" scheme="https://zhwang1224.github.io/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/"/>
-    <category term="LeetCode Hot 100" scheme="https://zhwang1224.github.io/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/LeetCode-Hot-100/"/>
-    <category term="LeetCode" scheme="https://zhwang1224.github.io/tags/LeetCode/"/>
-    <category term="Hot 100" scheme="https://zhwang1224.github.io/tags/Hot-100/"/>
-    <category term="二叉树" scheme="https://zhwang1224.github.io/tags/%E4%BA%8C%E5%8F%89%E6%A0%91/"/>
-    <category term="二叉搜索树" scheme="https://zhwang1224.github.io/tags/%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91/"/>
-    <category term="深度优先搜索" scheme="https://zhwang1224.github.io/tags/%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2/"/>
-    <category term="广度优先搜索" scheme="https://zhwang1224.github.io/tags/%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2/"/>
-    <category term="前缀和" scheme="https://zhwang1224.github.io/tags/%E5%89%8D%E7%BC%80%E5%92%8C/"/>
-    <category term="递归" scheme="https://zhwang1224.github.io/tags/%E9%80%92%E5%BD%92/"/>
-    <category term="C++" scheme="https://zhwang1224.github.io/tags/C/"/>
-    <id>https://zhwang1224.github.io/2026/10/01/Algorithm-Hot100-%E4%BA%8C%E5%8F%89%E6%A0%91-II/</id>
-    <link href="https://zhwang1224.github.io/2026/10/01/Algorithm-Hot100-%E4%BA%8C%E5%8F%89%E6%A0%91-II/"/>
-    <published>2026-10-01T13:30:00.000Z</published>
-    <summary>LeetCode Hot 100 二叉树专题 II，包括二叉搜索树中第 K 小的元素、二叉树的右视图、二叉树展开为链表、从前序与中序遍历序列构造二叉树、路径总和 III、二叉树的最近公共祖先与二叉树中的最大路径和。</summary>
-    <title>Algorithm-Hot100-二叉树-II</title>
-    <updated>2026-10-01T13:06:11.976Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
-    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="Megafly" scheme="https://zhwang1224.github.io/tags/Megafly/"/>
-    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
-    <category term="网络拓扑" scheme="https://zhwang1224.github.io/tags/%E7%BD%91%E7%BB%9C%E6%8B%93%E6%89%91/"/>
-    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
-    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
-    <category term="削锥" scheme="https://zhwang1224.github.io/tags/%E5%89%8A%E9%94%A5/"/>
-    <id>https://zhwang1224.github.io/2026/09/29/Megafly-A-Topology-for-Exascale-Systems/</id>
-    <link href="https://zhwang1224.github.io/2026/09/29/Megafly-A-Topology-for-Exascale-Systems/"/>
-    <published>2026-09-29T14:24:03.000Z</published>
-    <summary>ISC 2018 论文阅读。Megafly 用完全二部图构造组内网络，在保持端点间最多三跳的同时，把组规模扩大到同基数 Dragonfly 的 2×、组间最短路径增至 4×，并用切片实现全局与本地的细粒度削锥。</summary>
-    <title>Megafly：面向 E 级系统的三跳间接拓扑</title>
-    <updated>2026-09-29T15:48:24.814Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="人工智能系统" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/"/>
-    <category term="计算机网络" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="CCLX" scheme="https://zhwang1224.github.io/tags/CCLX/"/>
-    <category term="DQPLB" scheme="https://zhwang1224.github.io/tags/DQPLB/"/>
-    <category term="RoCE" scheme="https://zhwang1224.github.io/tags/RoCE/"/>
-    <category term="集合通信" scheme="https://zhwang1224.github.io/tags/%E9%9B%86%E5%90%88%E9%80%9A%E4%BF%A1/"/>
-    <id>https://zhwang1224.github.io/2026/09/29/SIGCOMM2026-100KGPUs/</id>
-    <link href="https://zhwang1224.github.io/2026/09/29/SIGCOMM2026-100KGPUs/"/>
-    <published>2026-09-29T13:11:23.000Z</published>
-    <summary>SIGCOMM 2026 阅读笔记。Meta 在跨多栋数据中心的 10 万+ GPU RoCE 网络上，重做了集合通信库 CCLX 的初始化与 HBM 管理，用 DQPLB 按路径 BDP 做流控，并配套故障定位、性能剖析和 CPU 仿真工具。</summary>
-    <title>连接 10 万+ GPU：Meta 面向大规模 LLM 训练的通信栈</title>
-    <updated>2026-09-29T13:39:37.857Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="人工智能系统" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/"/>
-    <category term="计算机网络" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="TurboBus" scheme="https://zhwang1224.github.io/tags/TurboBus/"/>
-    <category term="PCIe" scheme="https://zhwang1224.github.io/tags/PCIe/"/>
-    <category term="GPU 内存卸载" scheme="https://zhwang1224.github.io/tags/GPU-%E5%86%85%E5%AD%98%E5%8D%B8%E8%BD%BD/"/>
-    <category term="NVLink" scheme="https://zhwang1224.github.io/tags/NVLink/"/>
-    <id>https://zhwang1224.github.io/2026/09/28/SIGCOMM2026-TurboBus/</id>
-    <link href="https://zhwang1224.github.io/2026/09/28/SIGCOMM2026-TurboBus/"/>
-    <published>2026-09-28T12:51:39.000Z</published>
-    <summary>SIGCOMM 2026 阅读笔记。TurboBus 用节点内特权守护进程和 NVLink 中继，让共置作业借用彼此空闲的 PCIe，服务按需加载、KV 缓存卸载和 ZeRO-Offload。</summary>
-    <title>TurboBus：把空闲 PCIe 借给 GPU 内存卸载</title>
-    <updated>2026-09-28T13:23:29.787Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="算法与数据结构" scheme="https://zhwang1224.github.io/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/"/>
-    <category term="LeetCode Hot 100" scheme="https://zhwang1224.github.io/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/LeetCode-Hot-100/"/>
-    <category term="LeetCode" scheme="https://zhwang1224.github.io/tags/LeetCode/"/>
-    <category term="Hot 100" scheme="https://zhwang1224.github.io/tags/Hot-100/"/>
-    <category term="回溯" scheme="https://zhwang1224.github.io/tags/%E5%9B%9E%E6%BA%AF/"/>
-    <category term="深度优先搜索" scheme="https://zhwang1224.github.io/tags/%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2/"/>
-    <category term="排列组合" scheme="https://zhwang1224.github.io/tags/%E6%8E%92%E5%88%97%E7%BB%84%E5%90%88/"/>
-    <category term="剪枝" scheme="https://zhwang1224.github.io/tags/%E5%89%AA%E6%9E%9D/"/>
-    <category term="C++" scheme="https://zhwang1224.github.io/tags/C/"/>
-    <id>https://zhwang1224.github.io/2026/09/23/Algorithm-Hot100-%E5%9B%9E%E6%BA%AF/</id>
-    <link href="https://zhwang1224.github.io/2026/09/23/Algorithm-Hot100-%E5%9B%9E%E6%BA%AF/"/>
-    <published>2026-09-23T09:26:00.000Z</published>
-    <summary>LeetCode Hot 100 回溯专题，包括全排列、子集、电话号码的字母组合、组合总和、括号生成、单词搜索、分割回文串与 N 皇后。</summary>
-    <title>Algorithm-Hot100-回溯</title>
-    <updated>2026-09-23T09:31:19.262Z</updated>
   </entry>
 </feed>

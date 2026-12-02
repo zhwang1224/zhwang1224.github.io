@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+  <meta name="google-site-verification" content="XG3HmIK5QiKsfVuddzIfCazbDqtb6x00NM3uYyjIJBc">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"zhwang1224.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.25.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12,"onmobile":true},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null,"show_result":false},"fold":{"enable":false,"height":500},"language":true,"highlight_theme":"normal"},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":true,"pangu":true,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="IEEE TMSCS 2018 论文 TPR 阅读笔记。UGAL 只看链路负载做决策：同样长的队列，可能来自重负载的均匀流量，也可能来自轻负载的对抗性流量，而两者需要相反的处理；偏置常数 T 又没有一个对所有流量都合适的取值。TPR 在每台路由器上用计数器统计本地流量的目的分布和过境流量，把流量分成良性、混合、对抗三档，在 3×3 个区间里分别使用 MIN、不同偏置的 UGAL-L 或 VLB。在">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TPR：先判断流量模式，再决定 UGAL 偏向哪一边">
+<meta property="og:url" content="https://zhwang1224.github.io/2026/12/02/TMSCS2018-TPR/index.html">
+<meta property="og:site_name" content="正在输入">
+<meta property="og:description" content="IEEE TMSCS 2018 论文 TPR 阅读笔记。UGAL 只看链路负载做决策：同样长的队列，可能来自重负载的均匀流量，也可能来自轻负载的对抗性流量，而两者需要相反的处理；偏置常数 T 又没有一个对所有流量都合适的取值。TPR 在每台路由器上用计数器统计本地流量的目的分布和过境流量，把流量分成良性、混合、对抗三档，在 3×3 个区间里分别使用 MIN、不同偏置的 UGAL-L 或 VLB。在">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zhwang1224.github.io/images/TMSCS2018-TPR/fig-02.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/TMSCS2018-TPR/fig-06.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/TMSCS2018-TPR/fig-10.png">
+<meta property="article:published_time" content="2026-12-02T15:05:00.000Z">
+<meta property="article:modified_time" content="2026-12-02T15:05:00.000Z">
+<meta property="article:author" content="Zhengzaishuru">
+<meta property="article:tag" content="Dragonfly">
+<meta property="article:tag" content="TMSCS 2018">
+<meta property="article:tag" content="TPR">
+<meta property="article:tag" content="UGAL">
+<meta property="article:tag" content="自适应路由">
+<meta property="article:tag" content="论文阅读">
+<meta property="article:tag" content="非最短路径路由">
+<meta property="article:tag" content="高性能计算">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://zhwang1224.github.io/images/TMSCS2018-TPR/fig-02.png">
+
+
+<link rel="canonical" href="https://zhwang1224.github.io/2026/12/02/TMSCS2018-TPR/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://zhwang1224.github.io/2026/12/02/TMSCS2018-TPR/","path":"2026/12/02/TMSCS2018-TPR/","title":"TPR：先判断流量模式，再决定 UGAL 偏向哪一边"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>TPR：先判断流量模式，再决定 UGAL 偏向哪一边 | 正在输入</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/7.2.0/pangu.umd.js" integrity="sha256-JnmRRnJK7DC6RQJbAJb6AXOM9OmWzS6z8eYultk/48Y=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"forest","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+
+
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quicklink/3.0.1/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://zhwang1224.github.io/2026/12/02/TMSCS2018-TPR/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+<link rel="stylesheet" href="/css/graph-view.css">
+<style>
+  /* 语言切换：中文站隐藏“简体中文”，英文站隐藏“English” */
+  html[lang="zh-CN"] .menu-item-lang-zh { display: none; }
+  html[lang="en"] .menu-item-lang-en { display: none; }
+</style>
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="正在输入" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">正在输入</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-blog"><a href="/blog/" rel="section"><i class="fa fa-pencil-alt fa-fw"></i>博客</a></li><li class="menu-item menu-item-graph"><a href="/graph/" rel="section"><i class="fa fa-diagram-project fa-fw"></i>图谱</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-statistics"><a href="/stat/" rel="section"><i class="fa fa-chart-bar fa-fw"></i>访问统计</a></li><li class="menu-item menu-item-photography"><a href="/photography/" rel="section"><i class="fa fa-camera fa-fw"></i>摄影</a></li><li class="menu-item menu-item-lang-zh"><a href="/" rel="section"><i class="fa fa-globe fa-fw"></i>简体中文</a></li><li class="menu-item menu-item-lang-en"><a href="/en/" rel="section"><i class="fa fa-globe fa-fw"></i>English</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#TPR%EF%BC%9A%E5%85%88%E5%88%A4%E6%96%AD%E6%B5%81%E9%87%8F%E6%A8%A1%E5%BC%8F%EF%BC%8C%E5%86%8D%E5%86%B3%E5%AE%9A-UGAL-%E5%81%8F%E5%90%91%E5%93%AA%E4%B8%80%E8%BE%B9"><span class="nav-number">1.</span> <span class="nav-text">TPR：先判断流量模式，再决定 UGAL 偏向哪一边</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%B9%8B%E5%89%8D%E7%9A%84%E9%97%AE%E9%A2%98"><span class="nav-number">1.1.</span> <span class="nav-text">1. 之前的问题</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E8%AE%BE%E8%AE%A1"><span class="nav-number">1.2.</span> <span class="nav-text">2. 设计</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C"><span class="nav-number">1.3.</span> <span class="nav-text">3. 实验结果</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%90%AF%E5%8F%91"><span class="nav-number">1.4.</span> <span class="nav-text">4. 启发</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="nav-number">1.5.</span> <span class="nav-text">参考资料</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Zhengzaishuru"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">Zhengzaishuru</p>
+  <div class="site-description" itemprop="description">关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">112</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">36</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">438</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://www.nudt.edu.cn/" title="NUDT → https:&#x2F;&#x2F;www.nudt.edu.cn&#x2F;" rel="noopener me" target="_blank"><i class="fa fa-university fa-fw"></i>NUDT</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://github.com/zhwang1224" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;zhwang1224" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://orcid.org/0009-0006-4936-0025" title="ORCID → https:&#x2F;&#x2F;orcid.org&#x2F;0009-0006-4936-0025" rel="noopener me" target="_blank"><i class="fab fa-orcid fa-fw"></i>ORCID</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+        <div class="sidebar-inner sidebar-post-related">
+          <div class="animated">
+              <div class="links-of-blogroll-title"><i class="fa fa-signs-post fa-fw"></i>
+    相关文章
+  </div>
+  <ul class="popular-posts">
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/ICS2024-EnhancedUGAL/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      Enhanced UGAL：给最短路径的时延估计补上一个竞争项
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/HPCA2015-FarEndCongestion/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      远端拥塞：长链路上的幻象拥塞与瞬时拥塞
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/ISCA2009-IndirectAdaptiveRouting/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      Indirect Adaptive Routing：Dragonfly 上的 CRT、PAR、PB 与 RES
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/SC2019-T-UGAL/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      T-UGAL：按拓扑定制 UGAL 的非最短候选路径
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/ISCA2022-DGB/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      DGB：用梯度下降在线调整 UGAL 的偏置
+      </a>
+    </li>
+  </ul>
+
+          </div>
+        </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://zhwang1224.github.io/2026/12/02/TMSCS2018-TPR/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="Zhengzaishuru">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="正在输入">
+      <meta itemprop="description" content="关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="TPR：先判断流量模式，再决定 UGAL 偏向哪一边 | 正在输入">
+      <meta itemprop="description" content="IEEE TMSCS 2018 论文 TPR 阅读笔记。UGAL 只看链路负载做决策：同样长的队列，可能来自重负载的均匀流量，也可能来自轻负载的对抗性流量，而两者需要相反的处理；偏置常数 T 又没有一个对所有流量都合适的取值。TPR 在每台路由器上用计数器统计本地流量的目的分布和过境流量，把流量分成良性、混合、对抗三档，在 3×3 个区间里分别使用 MIN、不同偏置的 UGAL-L 或 VLB。在 Cray Cascade 上，它只用本地信息就接近了拥有全局信息的 UGAL-G。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          TPR：先判断流量模式，再决定 UGAL 偏向哪一边
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-02 23:05:00" itemprop="dateCreated datePublished" datetime="2026-12-02T23:05:00+08:00">2026-12-02</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">计算机体系结构</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/" itemprop="url" rel="index"><span itemprop="name">互连网络</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>9 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">IEEE TMSCS 2018 论文 TPR 阅读笔记。UGAL 只看链路负载做决策：同样长的队列，可能来自重负载的均匀流量，也可能来自轻负载的对抗性流量，而两者需要相反的处理；偏置常数 T 又没有一个对所有流量都合适的取值。TPR 在每台路由器上用计数器统计本地流量的目的分布和过境流量，把流量分成良性、混合、对抗三档，在 3×3 个区间里分别使用 MIN、不同偏置的 UGAL-L 或 VLB。在 Cray Cascade 上，它只用本地信息就接近了拥有全局信息的 UGAL-G。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>TPR（Traffic Pattern-based adaptive Routing，IEEE TMSCS 2018，佛罗里达州立大学与洛斯阿拉莫斯国家实验室等）针对的是 UGAL 的一个根本局限：它只根据链路负载做决策，本质上是在做负载均衡，而 Dragonfly 上只做负载均衡是不够的。同样长的队列，可能是重负载的均匀流量造成的，也可能是轻负载的对抗性流量造成的，前者应当坚持走最短路径，后者应当尽快绕行。UGAL 分不清这两种情况，只能靠一个偏置常数 T 折中，而没有哪个 T 对所有流量都合适。</p>
+<p>TPR 在链路负载之外增加了一个信号：<strong>流量模式</strong>。每台路由器用几组计数器统计一个时间窗口内本地流量发往各目的地的包数和过境的包数，据此把本地流量和非本地流量各分成良性、混合、对抗三档，组合出九个工作区间；每个区间使用不同的路由机制，从纯 MIN、带不同偏置的 UGAL-L 到纯 VLB。在 Cray Cascade（Edison 的拓扑）上的仿真中，TPR 只用本地信息，各种流量下都明显好于它所基于的 UGAL-L：低负载下时延与拥有全局信息的理论 UGAL-G 相当或更低，高负载下吞吐与 UGAL-G 接近。</p>
+<span id="more"></span>
+
+<h1 id="TPR：先判断流量模式，再决定-UGAL-偏向哪一边"><a href="#TPR：先判断流量模式，再决定-UGAL-偏向哪一边" class="headerlink" title="TPR：先判断流量模式，再决定 UGAL 偏向哪一边"></a>TPR：先判断流量模式，再决定 UGAL 偏向哪一边</h1><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标题</td>
+<td>TPR: Traffic Pattern-Based Adaptive Routing for Dragonfly Networks</td>
+</tr>
+<tr>
+<td>作者</td>
+<td>Peyman Faizian、Juan Francisco Alfaro、Md Shafayat Rahman、Md Atiqul Mollah、Xin Yuan、Scott Pakin、Michael Lang</td>
+</tr>
+<tr>
+<td>机构</td>
+<td>University of North Florida、Florida State University、Oakland University、Los Alamos National Laboratory</td>
+</tr>
+<tr>
+<td>期刊</td>
+<td>IEEE Transactions on Multi-Scale Computing Systems，第 4 卷第 4 期，2018</td>
+</tr>
+<tr>
+<td>原文</td>
+<td><a target="_blank" rel="noopener" href="https://doi.org/10.1109/TMSCS.2018.2877264">DOI: 10.1109&#x2F;TMSCS.2018.2877264</a></td>
+</tr>
+</tbody></table>
+<h2 id="1-之前的问题"><a href="#1-之前的问题" class="headerlink" title="1. 之前的问题"></a>1. 之前的问题</h2><p>UGAL-L 在源路由器上比较最短路径和一条随机 VLB 路径的“本地队列长度 × 跳数”，并加上偏置常数 T；UGAL-G 假设知道全网每条路径上的精确负载，不可实现，代表这类算法的性能上限。论文把只看链路负载的自适应路由的问题归为三点：</p>
+<ul>
+<li>队列长度随机波动，流量模式没变也会做出次优决策（<a href="/2026/12/02/HPCA2015-FarEndCongestion/">远端拥塞</a>一文也观察到这一点）。</li>
+<li>队列变长的原因有多种，负载高或者流量是对抗性的都会如此。算法一律选负载最轻的路径，并不总是对的。</li>
+<li>偏置 T 要按流量模式调。T 大偏向最短路径，对抗性流量下性能下降；T 小偏向非最短路径，均匀流量下性能下降。</li>
+</ul>
+<p>论文的仿真给出了这些问题的量级。Cascade 的一个组是 96 台 Aries 路由器组成的 6×16 结构，行内和列内全连接，组内最短路径最多 2 跳，组间最短路径最多 5 跳，VLB 路径最多 10 跳。组内均匀流量下，UGAL-L 把 10%–38% 的包送上了非最短路径（低负载时是 38%）。组间均匀流量下 UGAL-L 的吞吐只有 MIN 的 70%；组间对抗性流量下，它在注入率 12% 左右就饱和了，因为最短路径上的全局链路离源路由器有 1–2 跳，要等背压传到本地端口才能感知到拥塞。</p>
+<h2 id="2-设计"><a href="#2-设计" class="headerlink" title="2. 设计"></a>2. 设计</h2><p><strong>计数器。</strong> 用 UGAL 类路由时，一台路由器即使不在某条通信的最短路径上，也可能被选作中间路由器，因而能观察到这条通信。TPR 让每台路由器在一个时间窗口内（文中为最近 50 个周期）维护四组计数器：</p>
+<table>
+<thead>
+<tr>
+<th>计数器</th>
+<th>统计对象</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DestC</td>
+<td>本地节点发往同组各路由器的包数</td>
+<td>组内本地流量</td>
+</tr>
+<tr>
+<td>Port_thr</td>
+<td>经各端口转发的、来自同组其他路由器的包数</td>
+<td>组内非本地流量</td>
+</tr>
+<tr>
+<td>DestGrpC</td>
+<td>本地节点发往各目的组的包数</td>
+<td>组间本地流量</td>
+</tr>
+<tr>
+<td>Thr_GrpC</td>
+<td>过境的、去往各目的组的包数</td>
+<td>组间非本地流量</td>
+</tr>
+</tbody></table>
+<p><strong>流量模式的判断。</strong> 计数器除以窗口长度得到“影响因子”。均匀流量下，本地流量摊在所有目的地上，每个计数器都很小；对抗性流量下，流量集中在少数目的地上，对应的计数器出现尖峰。差别非常明显：组内实验中，注入率 0.9 的均匀流量，本地影响因子只有 0.16；注入率 0.1 的对抗性流量，这个值已经是 1.80。负载高低和流量模式由此被分开。每个影响因子用高低两个阈值分成良性、混合、对抗三档。</p>
+<p><strong>九个工作区间。</strong> 本地流量三档乘以非本地流量三档。下表是组内和组间流量在各区间使用的路由机制，UGAL(T) 表示偏置为 T 的 UGAL-L，T 越小越偏向 VLB：</p>
+<table>
+<thead>
+<tr>
+<th>非本地流量 ＼ 本地流量</th>
+<th>良性</th>
+<th>混合</th>
+<th>对抗</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>组内：良性</td>
+<td>MIN &#x2F; UGAL(64)</td>
+<td>UGAL(-4)</td>
+<td>UGAL(-48)</td>
+</tr>
+<tr>
+<td>组内：混合</td>
+<td>MIN &#x2F; UGAL(64)</td>
+<td>UGAL(-20)</td>
+<td>UGAL(-64)</td>
+</tr>
+<tr>
+<td>组内：对抗</td>
+<td>UGAL(48)</td>
+<td>UGAL(-40)</td>
+<td>VLB</td>
+</tr>
+<tr>
+<td>组间：良性</td>
+<td>MIN</td>
+<td>UGAL(-30)</td>
+<td>UGAL(-80)</td>
+</tr>
+<tr>
+<td>组间：混合</td>
+<td>UGAL(900)</td>
+<td>UGAL(-50)</td>
+<td>UGAL(-95)</td>
+</tr>
+<tr>
+<td>组间：对抗</td>
+<td>UGAL(500)</td>
+<td>UGAL(-70)</td>
+<td>VLB</td>
+</tr>
+</tbody></table>
+<p>两个方向上都是越接近对抗性，偏置越小。两端的区间直接用 MIN 或 VLB，不再比较队列；这里的 VLB 不偏好较短的非最短路径，作者发现在极端对抗的情况下这样更好。组间的偏置绝对值更大，因为路径更长。所有决策都在源路由器上完成，只使用本地信息。</p>
+<h2 id="3-实验结果"><a href="#3-实验结果" class="headerlink" title="3. 实验结果"></a>3. 实验结果</h2><p>仿真使用 BookSim，组内实验用一个 Cascade 组（96 台路由器，每台 18 个流量端点），组间实验用 15 个组的 Edison 拓扑（连接关系直接读取 NERSC Edison 的拓扑文件）。除均匀（UR）和对抗（ADV）之外，还有两类混合流量：节点级混合（每个包以一定概率属于 UR 或 ADV）和路由器级混合（一部分路由器发 UR、另一部分发 ADV，使本地流量和非本地流量的模式不一致）。</p>
+<p><img data-src="/images/TMSCS2018-TPR/fig-02.png" alt="图 2、图 3：组内 UR 与 ADV 流量"></p>
+<p>图 2、图 3：组内通信的时延—注入率曲线，左为均匀随机流量，右为对抗性流量。</p>
+<p><img data-src="/images/TMSCS2018-TPR/fig-06.png" alt="图 6、图 7：组间 UR 与 ADV 流量"></p>
+<p>图 6、图 7：组间通信的时延—注入率曲线，左为均匀随机流量，右为对抗性流量。</p>
+<ul>
+<li><strong>组内 UR</strong>：TPR 在所有注入率下经 VLB 路径的流量不超过 1%，时延和吞吐与 MIN 几乎相同；UGAL-L 的吞吐是 MIN 的 92%，UGAL-G 是 98%。</li>
+<li><strong>组内 ADV</strong>：TPR 在极低负载下用最短路由，负载升高后逐步减小偏置，最后切到 VLB；高负载下时延低于 UGAL-L 和 UGAL-G，吞吐高于 UGAL-L 和传统 VLB。</li>
+<li><strong>组内混合流量</strong>：TPR 在所有情况下都好于 UGAL-L；低负载下时延比 UGAL-G 最多低 25%，吞吐约为 UGAL-G 的 98%。</li>
+<li><strong>组间 UR</strong>：TPR 低负载下时延低于 UGAL-G，吞吐为 MIN 和 UGAL-G 的 95%。</li>
+<li><strong>组间 ADV 与混合流量</strong>：TPR 大幅好于 UGAL-L，接近 UGAL-G；节点级混合流量下吞吐至少为 UGAL-G 的 90%。组间的差距比组内大，因为高负载的 UR 与低负载的 ADV 的本地影响因子比较接近、有时重叠，而且作为基础的 UGAL-L 在组间本来就差。</li>
+</ul>
+<p><img data-src="/images/TMSCS2018-TPR/fig-10.png" alt="图 10、图 11：流量模式切换时的瞬态响应"></p>
+<p>图 10、图 11：注入率 20% 时逐周期的平均包时延，左为 UR 切到 ADV，右为 ADV 切到 UR。</p>
+<p><strong>瞬态。</strong> UR 切到 ADV 后约 80 个周期，TPR 的时延开始平滑上升，约 160 个周期完成过渡并稳定下来；UGAL-G 贪心地按累计队列长度选路，500 个周期之后仍在波动。作者也说明，这个结果依赖于“计数器按滑动窗口精确维护”的假设。</p>
+<p><strong>局限。</strong> 8 个阈值和 18 个偏置都是针对 Edison 的配置凭经验调出来的，换一个系统需要重调；论文提到可以用机器学习等更系统的方法来做。所需的计数器目前 Aries 路由器上没有，作者认为它们与 Aries 已有的 tile 计数器类似，增加起来改动不大。</p>
+<h2 id="4-启发"><a href="#4-启发" class="headerlink" title="4. 启发"></a>4. 启发</h2><ul>
+<li><strong>链路负载是有歧义的信号。</strong> 同一个队列长度对应两种相反的最优动作，仅靠调阈值无法消除这种歧义，需要一个与负载正交的信号。TPR 用的是目的地分布：流量集中在少数目的地上就是对抗性的，与负载高低无关。</li>
+<li><strong>看需求，不只看结果。</strong> 目的地计数和<a href="/2026/12/02/IPDPS2015-ContentionBasedRouting/">竞争计数器</a>一样，统计的是流量想去哪里，而不是队列堆了多少。两篇论文从不同方向得出了相近的结论。</li>
+<li><strong>TPR 的结构是“先分类，再选策略”。</strong> 九个区间、每个区间一个偏置，相当于一张人工整定的增益调度表。它的效果说明状态空间里确实有可利用的结构，代价是参数多、要逐系统整定。之后用强化学习做 Dragonfly 路由的工作（如 <a href="/2026/12/02/HPDC2021-Q-adaptive/">Q-adaptive</a>），可以看作让路由器自己学出这张表。</li>
+<li><strong>本地信息加上合适的特征，可以接近全局信息。</strong> TPR 没有引入任何路由器之间的信息交换，却在多数场景下接近 UGAL-G。在考虑广播拥塞状态之前，值得先看看本地还有哪些信息没有用上。</li>
+</ul>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li>Peyman Faizian, Juan Francisco Alfaro, Md Shafayat Rahman, Md Atiqul Mollah, Xin Yuan, Scott Pakin, Michael Lang. <strong>TPR: Traffic Pattern-Based Adaptive Routing for Dragonfly Networks.</strong> IEEE Transactions on Multi-Scale Computing Systems, 4(4), 2018. <a target="_blank" rel="noopener" href="https://doi.org/10.1109/TMSCS.2018.2877264">DOI: 10.1109&#x2F;TMSCS.2018.2877264</a></li>
+<li>本站笔记：<a href="/2024/04/20/Dragonfly%E6%8B%93%E6%89%91/">Dragonfly 拓扑</a>、<a href="/2026/12/02/HPCA2015-FarEndCongestion/">远端拥塞（HPCA 2015）</a>、<a href="/2026/12/02/IPDPS2015-ContentionBasedRouting/">基于竞争的非最短自适应路由（IPDPS 2015）</a>、<a href="/2026/12/02/SC2019-T-UGAL/">T-UGAL（SC 2019）</a>、<a href="/2026/12/02/HPDC2021-Q-adaptive/">Q-adaptive（HPDC 2021）</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="followme">
+  <span>欢迎关注我的其它发布渠道</span>
+
+  <div class="social-list">
+
+      <div class="social-item">
+          <a target="_blank" class="social-link" href="/atom.xml">
+            <span class="icon">
+              <i class="fa fa-rss"></i>
+            </span>
+
+            <span class="label">RSS</span>
+          </a>
+      </div>
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/" rel="tag"># 论文阅读</a>
+              <a href="/tags/TMSCS-2018/" rel="tag"># TMSCS 2018</a>
+              <a href="/tags/TPR/" rel="tag"># TPR</a>
+              <a href="/tags/Dragonfly/" rel="tag"># Dragonfly</a>
+              <a href="/tags/UGAL/" rel="tag"># UGAL</a>
+              <a href="/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/" rel="tag"># 自适应路由</a>
+              <a href="/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/" rel="tag"># 非最短路径路由</a>
+              <a href="/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/" rel="tag"># 高性能计算</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/02/HiPINEB2018-ValiantRouting/" rel="prev" title="Valiant 路由的分析与改进：受限随机化与中间节点重算">
+                  <i class="fa fa-angle-left"></i> Valiant 路由的分析与改进：受限随机化与中间节点重算
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/02/JPDC2019-ACOR/" rel="next" title="ACOR：默认走短的非最短路径，注入受阻时再加长">
+                  ACOR：默认走短的非最短路径，注入受阻时再加长 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Zhengzaishuru</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"zhwang1224/zhwang1224.github.io","issue_term":"pathname","theme":"preferred-color-scheme"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+<div class="knowledge-graph knowledge-graph-sidebar" hidden data-data-url="/graph/data.json">
+  <div class="knowledge-graph-header">
+    <h3 class="sidebar-graph-title"></h3>
+  </div>
+  <div class="knowledge-graph-outer knowledge-graph-outer-sidebar">
+    <div class="graph-container" data-mode="local" data-depth="1" role="img"></div>
+    <button type="button" class="graph-global-btn" aria-label="Open global graph">
+      <svg viewBox="0 0 55 55" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+          s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+          c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+          C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+          c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+          v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+          s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+          C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<div class="graph-global-overlay" hidden>
+  <div class="graph-global-panel" role="dialog" aria-modal="true" aria-labelledby="graph-global-title">
+    <div class="graph-global-toolbar">
+      <h2 id="graph-global-title" class="graph-global-title"></h2>
+      <label class="graph-search">
+        <span class="sr-only"></span>
+        <input type="search" class="graph-search-input" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-tags" checked> <span data-i18n="tags"></span></label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-cats" checked> <span data-i18n="cats"></span></label>
+      <button type="button" class="graph-global-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="graph-container graph-container-global" data-mode="global" data-depth="-1" data-data-url="/graph/data.json" role="img"></div>
+    <div class="graph-zoom-btns">
+      <button type="button" class="graph-zoom-in" aria-label="+">+</button>
+      <button type="button" class="graph-zoom-out" aria-label="-">-</button>
+    </div>
+  </div>
+</div>
+<script src="/js/graph-view.js" defer></script>
+<img src="https://mapmyvisitors.com/map.png?d=0z6rM8EvlBeylymKmr4PTVB4GhLbl_qNPKISkqFFJGg&amp;cl=ffffff" width="1" height="1" alt="" decoding="async" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);border:0;pointer-events:none">
+
+</body>
+</html>

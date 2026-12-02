@@ -6,6 +6,150 @@
   
     
   <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/TACO2025-LIA/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/ICS2024-EnhancedUGAL/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/SC2022-WorkloadInterference/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/ISCA2022-DGB/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/HPDC2021-Q-adaptive/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/ICS2020-GlobalLinkArrangement/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/SC2019-T-UGAL/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/JPDC2019-ACOR/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/TMSCS2018-TPR/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/HiPINEB2018-ValiantRouting/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/IPDPS2015-ContentionBasedRouting/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/HPCA2015-FarEndCongestion/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/ICPP2013-RLM-OLM/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/ICPP2012-OFAR/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/ISCA2009-IndirectAdaptiveRouting/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/2026/12/02/ISCA2006-BlackWidow/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  
+    
+  <url>
     <loc>https://zhwang1224.github.io/publications/doar.html</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
@@ -1068,6 +1212,15 @@
   
     
   <url>
+    <loc>https://zhwang1224.github.io/tags/ACOR/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
     <loc>https://zhwang1224.github.io/tags/AI-Agent/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
@@ -1249,6 +1402,15 @@
     
   <url>
     <loc>https://zhwang1224.github.io/tags/Bison/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/BlackWidow/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1447,6 +1609,15 @@
     
   <url>
     <loc>https://zhwang1224.github.io/tags/DCQCN/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/DGB/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1788,6 +1959,15 @@
   
     
   <url>
+    <loc>https://zhwang1224.github.io/tags/HPCA-2015/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
     <loc>https://zhwang1224.github.io/tags/HPCA-2021/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
@@ -1815,6 +1995,15 @@
   
     
   <url>
+    <loc>https://zhwang1224.github.io/tags/HPDC-2021/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
     <loc>https://zhwang1224.github.io/tags/HPN/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
@@ -1833,6 +2022,15 @@
   
     
   <url>
+    <loc>https://zhwang1224.github.io/tags/HiPINEB-2018/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
     <loc>https://zhwang1224.github.io/tags/Hot-100/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
@@ -1843,6 +2041,78 @@
     
   <url>
     <loc>https://zhwang1224.github.io/tags/Hot-Chips-2026/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/ICPP-2012/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/ICPP-2013/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/ICS-2020/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/ICS-2024/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/IPDPS-2015/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/ISCA-2006/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/ISCA-2009/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/ISCA-2022/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1896,6 +2166,15 @@
   
     
   <url>
+    <loc>https://zhwang1224.github.io/tags/JPDC-2019/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
     <loc>https://zhwang1224.github.io/tags/Jalapeno/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
@@ -1915,6 +2194,15 @@
     
   <url>
     <loc>https://zhwang1224.github.io/tags/KV-Cache/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/LIA/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -2247,6 +2535,24 @@
   
     
   <url>
+    <loc>https://zhwang1224.github.io/tags/OFAR/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/OLM/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
     <loc>https://zhwang1224.github.io/tags/OpenAI/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
@@ -2328,6 +2634,15 @@
   
     
   <url>
+    <loc>https://zhwang1224.github.io/tags/Q-adaptive/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
     <loc>https://zhwang1224.github.io/tags/Queue-Pair/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
@@ -2356,6 +2671,15 @@
     
   <url>
     <loc>https://zhwang1224.github.io/tags/RDMA/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/RLM/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -2464,6 +2788,24 @@
     
   <url>
     <loc>https://zhwang1224.github.io/tags/Row-Parallel/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/SC-2019/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/SC-2022/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -2598,6 +2940,24 @@
   
     
   <url>
+    <loc>https://zhwang1224.github.io/tags/T-UGAL/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/TACO-2025/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
     <loc>https://zhwang1224.github.io/tags/TCP-IP/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
@@ -2608,6 +2968,24 @@
     
   <url>
     <loc>https://zhwang1224.github.io/tags/TENT/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/TMSCS-2018/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/TPR/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -2742,6 +3120,15 @@
   
     
   <url>
+    <loc>https://zhwang1224.github.io/tags/UGAL/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
     <loc>https://zhwang1224.github.io/tags/USENIX-ATC-2024/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
@@ -2761,6 +3148,15 @@
     
   <url>
     <loc>https://zhwang1224.github.io/tags/Unified-Memory/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/Valiant-%E8%B7%AF%E7%94%B1/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -3580,6 +3976,15 @@
     
   <url>
     <loc>https://zhwang1224.github.io/tags/%E5%BC%A0%E9%87%8F%E5%BD%A2%E7%8A%B6/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  
+    
+  <url>
+    <loc>https://zhwang1224.github.io/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>

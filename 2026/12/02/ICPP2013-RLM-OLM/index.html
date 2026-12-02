@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+  <meta name="google-site-verification" content="XG3HmIK5QiKsfVuddzIfCazbDqtb6x00NM3uYyjIJBc">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"zhwang1224.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.25.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12,"onmobile":true},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null,"show_result":false},"fold":{"enable":false,"height":500},"language":true,"highlight_theme":"normal"},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":true,"pangu":true,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="ICPP 2013 论文 Efficient Routing Mechanisms for Dragonfly Networks 阅读笔记。Dragonfly 要同时支持全局和本地绕行，按 VC 递增顺序避免死锁需要本地 6 个 VC；OFAR 的逃逸环容量小、不支持 wormhole。论文提出两种只用 3&#x2F;2 个 VC 的方案：RLM 用 parity-sign 规则限制组内两跳路径，从构造上消">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RLM 与 OLM：不增加 VC 的 Dragonfly 本地绕行">
+<meta property="og:url" content="https://zhwang1224.github.io/2026/12/02/ICPP2013-RLM-OLM/index.html">
+<meta property="og:site_name" content="正在输入">
+<meta property="og:description" content="ICPP 2013 论文 Efficient Routing Mechanisms for Dragonfly Networks 阅读笔记。Dragonfly 要同时支持全局和本地绕行，按 VC 递增顺序避免死锁需要本地 6 个 VC；OFAR 的逃逸环容量小、不支持 wormhole。论文提出两种只用 3&#x2F;2 个 VC 的方案：RLM 用 parity-sign 规则限制组内两跳路径，从构造上消">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zhwang1224.github.io/images/ICPP2013-RLM-OLM/fig-02.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/ICPP2013-RLM-OLM/fig-03.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/ICPP2013-RLM-OLM/fig-05.png">
+<meta property="article:published_time" content="2026-12-02T14:45:00.000Z">
+<meta property="article:modified_time" content="2026-12-02T14:45:00.000Z">
+<meta property="article:author" content="Zhengzaishuru">
+<meta property="article:tag" content="Dragonfly">
+<meta property="article:tag" content="ICPP 2013">
+<meta property="article:tag" content="OLM">
+<meta property="article:tag" content="RLM">
+<meta property="article:tag" content="无死锁路由">
+<meta property="article:tag" content="死锁避免">
+<meta property="article:tag" content="自适应路由">
+<meta property="article:tag" content="论文阅读">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://zhwang1224.github.io/images/ICPP2013-RLM-OLM/fig-02.png">
+
+
+<link rel="canonical" href="https://zhwang1224.github.io/2026/12/02/ICPP2013-RLM-OLM/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://zhwang1224.github.io/2026/12/02/ICPP2013-RLM-OLM/","path":"2026/12/02/ICPP2013-RLM-OLM/","title":"RLM 与 OLM：不增加 VC 的 Dragonfly 本地绕行"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>RLM 与 OLM：不增加 VC 的 Dragonfly 本地绕行 | 正在输入</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/7.2.0/pangu.umd.js" integrity="sha256-JnmRRnJK7DC6RQJbAJb6AXOM9OmWzS6z8eYultk/48Y=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"forest","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+
+
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quicklink/3.0.1/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://zhwang1224.github.io/2026/12/02/ICPP2013-RLM-OLM/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+<link rel="stylesheet" href="/css/graph-view.css">
+<style>
+  /* 语言切换：中文站隐藏“简体中文”，英文站隐藏“English” */
+  html[lang="zh-CN"] .menu-item-lang-zh { display: none; }
+  html[lang="en"] .menu-item-lang-en { display: none; }
+</style>
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="正在输入" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">正在输入</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-blog"><a href="/blog/" rel="section"><i class="fa fa-pencil-alt fa-fw"></i>博客</a></li><li class="menu-item menu-item-graph"><a href="/graph/" rel="section"><i class="fa fa-diagram-project fa-fw"></i>图谱</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-statistics"><a href="/stat/" rel="section"><i class="fa fa-chart-bar fa-fw"></i>访问统计</a></li><li class="menu-item menu-item-photography"><a href="/photography/" rel="section"><i class="fa fa-camera fa-fw"></i>摄影</a></li><li class="menu-item menu-item-lang-zh"><a href="/" rel="section"><i class="fa fa-globe fa-fw"></i>简体中文</a></li><li class="menu-item menu-item-lang-en"><a href="/en/" rel="section"><i class="fa fa-globe fa-fw"></i>English</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#RLM-%E4%B8%8E-OLM%EF%BC%9A%E4%B8%8D%E5%A2%9E%E5%8A%A0-VC-%E7%9A%84-Dragonfly-%E6%9C%AC%E5%9C%B0%E7%BB%95%E8%A1%8C"><span class="nav-number">1.</span> <span class="nav-text">RLM 与 OLM：不增加 VC 的 Dragonfly 本地绕行</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%B9%8B%E5%89%8D%E7%9A%84%E9%97%AE%E9%A2%98"><span class="nav-number">1.1.</span> <span class="nav-text">1. 之前的问题</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E8%AE%BE%E8%AE%A1"><span class="nav-number">1.2.</span> <span class="nav-text">2. 设计</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-RLM%EF%BC%9A%E9%99%90%E5%88%B6%E7%BB%84%E5%86%85%E7%9A%84%E4%B8%A4%E8%B7%B3%E8%B7%AF%E5%BE%84"><span class="nav-number">1.2.1.</span> <span class="nav-text">2.1 RLM：限制组内的两跳路径</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-OLM%EF%BC%9A%E7%8E%AF%E5%8F%AF%E4%BB%A5%E6%9C%89%EF%BC%8C%E9%80%83%E9%80%B8%E8%B7%AF%E5%BE%84%E5%BF%85%E9%A1%BB%E5%9C%A8"><span class="nav-number">1.2.2.</span> <span class="nav-text">2.2 OLM：环可以有，逃逸路径必须在</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C"><span class="nav-number">1.3.</span> <span class="nav-text">3. 实验结果</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%90%AF%E5%8F%91"><span class="nav-number">1.4.</span> <span class="nav-text">4. 启发</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="nav-number">1.5.</span> <span class="nav-text">参考资料</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Zhengzaishuru"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">Zhengzaishuru</p>
+  <div class="site-description" itemprop="description">关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">112</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">36</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">438</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://www.nudt.edu.cn/" title="NUDT → https:&#x2F;&#x2F;www.nudt.edu.cn&#x2F;" rel="noopener me" target="_blank"><i class="fa fa-university fa-fw"></i>NUDT</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://github.com/zhwang1224" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;zhwang1224" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://orcid.org/0009-0006-4936-0025" title="ORCID → https:&#x2F;&#x2F;orcid.org&#x2F;0009-0006-4936-0025" rel="noopener me" target="_blank"><i class="fab fa-orcid fa-fw"></i>ORCID</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+        <div class="sidebar-inner sidebar-post-related">
+          <div class="animated">
+              <div class="links-of-blogroll-title"><i class="fa fa-signs-post fa-fw"></i>
+    相关文章
+  </div>
+  <ul class="popular-posts">
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/ICPP2012-OFAR/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      OFAR：把路由自由度从死锁避免中解耦的在途自适应路由
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2024/04/07/HPCA2021-BoomGate/" rel="bookmark">
+        <time class="popular-posts-time">2024-04-07</time>
+        <br>
+      HPCA2021-BoomGate
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/TACO2025-LIA/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      LIA：用流量计数器判断非最短路径何时可以缩短
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/ICS2024-EnhancedUGAL/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      Enhanced UGAL：给最短路径的时延估计补上一个竞争项
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/SC2022-WorkloadInterference/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      Dragonfly 上的作业间干扰：智能路由能缓解多少
+      </a>
+    </li>
+  </ul>
+
+          </div>
+        </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://zhwang1224.github.io/2026/12/02/ICPP2013-RLM-OLM/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="Zhengzaishuru">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="正在输入">
+      <meta itemprop="description" content="关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="RLM 与 OLM：不增加 VC 的 Dragonfly 本地绕行 | 正在输入">
+      <meta itemprop="description" content="ICPP 2013 论文 Efficient Routing Mechanisms for Dragonfly Networks 阅读笔记。Dragonfly 要同时支持全局和本地绕行，按 VC 递增顺序避免死锁需要本地 6 个 VC；OFAR 的逃逸环容量小、不支持 wormhole。论文提出两种只用 3&#x2F;2 个 VC 的方案：RLM 用 parity-sign 规则限制组内两跳路径，从构造上消除环路；OLM 允许环路依赖出现，但保证每个包始终留有一条 VC 递增的逃逸路径。两者的突发消化时间约为 PB 的 36%–43%。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          RLM 与 OLM：不增加 VC 的 Dragonfly 本地绕行
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-02 22:45:00" itemprop="dateCreated datePublished" datetime="2026-12-02T22:45:00+08:00">2026-12-02</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">计算机体系结构</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/" itemprop="url" rel="index"><span itemprop="name">互连网络</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>8 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">ICPP 2013 论文 Efficient Routing Mechanisms for Dragonfly Networks 阅读笔记。Dragonfly 要同时支持全局和本地绕行，按 VC 递增顺序避免死锁需要本地 6 个 VC；OFAR 的逃逸环容量小、不支持 wormhole。论文提出两种只用 3/2 个 VC 的方案：RLM 用 parity-sign 规则限制组内两跳路径，从构造上消除环路；OLM 允许环路依赖出现，但保证每个包始终留有一条 VC 递增的逃逸路径。两者的突发消化时间约为 PB 的 36%–43%。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>这篇 ICPP 2013 的论文是 <a href="/2026/12/02/ICPP2012-OFAR/">OFAR</a> 的后续，作者来自 Cantabria 大学、IBM 苏黎世研究院和 BSC。OFAR 说明了 Dragonfly 需要在途的本地绕行和全局绕行，但它依靠一个 Hamiltonian 逃逸环避免死锁：环的容量很小，拥塞时会成为瓶颈，并且不能用于 wormhole 流控。如果改回“每一跳换一个更高的 VC”的传统做法，最长路径 l–l–g–l–l–g–l–l 需要本地链路 6 个 VC，而缓冲区正是高基数路由器最紧张的资源。</p>
+<p>论文给出两种只用“本地 3 个、全局 2 个”VC（记作 3&#x2F;2）就能支持本地和全局绕行的无死锁路由。<strong>RLM</strong>（Restricted Local Misrouting）限制组内允许的两跳路径，从构造上消除环路依赖，适用于 VCT 和 wormhole。<strong>OLM</strong>（Opportunistic Local Misrouting）不限制路径，允许环路依赖出现，但保证每个包随时都有一条 VC 递增的逃逸路径，只适用于 VCT。在 16,512 节点的仿真中，两者都明显优于 PB，并与使用 6&#x2F;2 个 VC 的参考方案接近。</p>
+<span id="more"></span>
+
+<h1 id="RLM-与-OLM：不增加-VC-的-Dragonfly-本地绕行"><a href="#RLM-与-OLM：不增加-VC-的-Dragonfly-本地绕行" class="headerlink" title="RLM 与 OLM：不增加 VC 的 Dragonfly 本地绕行"></a>RLM 与 OLM：不增加 VC 的 Dragonfly 本地绕行</h1><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标题</td>
+<td>Efficient Routing Mechanisms for Dragonfly Networks</td>
+</tr>
+<tr>
+<td>作者</td>
+<td>Marina García、Enrique Vallejo、Ramón Beivide、Miguel Odriozola、Mateo Valero</td>
+</tr>
+<tr>
+<td>机构</td>
+<td>IBM Research – Zurich、University of Cantabria、Universitat Politècnica de Catalunya &#x2F; BSC、GMV</td>
+</tr>
+<tr>
+<td>会议</td>
+<td>ICPP 2013</td>
+</tr>
+<tr>
+<td>原文</td>
+<td><a target="_blank" rel="noopener" href="https://doi.org/10.1109/ICPP.2013.72">DOI: 10.1109&#x2F;ICPP.2013.72</a></td>
+</tr>
+</tbody></table>
+<h2 id="1-之前的问题"><a href="#1-之前的问题" class="headerlink" title="1. 之前的问题"></a>1. 之前的问题</h2><p>Dragonfly 中有两类对抗性流量：ADVG（一个组的节点都发往同一个目的组，全局链路饱和）和 ADVL（一台路由器的节点都发往同组的同一台邻居路由器，本地链路饱和）。前者靠全局绕行（Valiant）解决，后者要靠本地绕行。OFAR 还指出，ADVG+h 流量在全局绕行之后，中间组的本地链路会饱和，吞吐被限制在 1&#x2F;h。所以两种绕行都需要。</p>
+<p>麻烦出在死锁避免上。传统做法是基于距离的方法：最长路径有多少跳，就用多少个 VC，并且按递增顺序使用。</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>最长路径</th>
+<th>VC（本地&#x2F;全局）</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>仅全局绕行（Valiant、PB 等）</td>
+<td>l–g–l–g–l</td>
+<td>3&#x2F;2</td>
+<td>不能本地绕行</td>
+</tr>
+<tr>
+<td>PAR</td>
+<td>l–l–g–l–g–l</td>
+<td>4&#x2F;2</td>
+<td>仅源组多一跳</td>
+</tr>
+<tr>
+<td>PAR-6&#x2F;2（朴素扩展）</td>
+<td>l–l–g–l–l–g–l–l</td>
+<td>6&#x2F;2</td>
+<td>本地 VC 翻倍</td>
+</tr>
+<tr>
+<td>OFAR</td>
+<td>同上</td>
+<td>可不依赖 VC</td>
+<td>逃逸环容量小，拥塞时性能骤降；不支持 wormhole</td>
+</tr>
+</tbody></table>
+<p>论文的目标是在 3&#x2F;2 个 VC 的成本下，得到 PAR-6&#x2F;2 的路由自由度。三种方案的路由策略相同：每一跳都重新决策；最短输出不可用时，在占用率低于阈值（最短队列占用率的某个百分比）的非最短输出中随机选一个；全局绕行发生在源组，本地绕行在中间组和目的组都允许。</p>
+<h2 id="2-设计"><a href="#2-设计" class="headerlink" title="2. 设计"></a>2. 设计</h2><h3 id="2-1-RLM：限制组内的两跳路径"><a href="#2-1-RLM：限制组内的两跳路径" class="headerlink" title="2.1 RLM：限制组内的两跳路径"></a>2.1 RLM：限制组内的两跳路径</h3><p>RLM 借用 Turn Model 的思路：只要禁止足够多的“转弯”，打破组内所有可能的环，同一个组内的两跳就可以用同一个 VC。最长路径的 VC 序列变成 lVC1–lVC1–gVC1–lVC2–lVC2–gVC2–lVC3–lVC3，仍然是 3&#x2F;2。</p>
+<p>组内是完全图，怎么禁止很有讲究。最简单的 <strong>sign-only</strong> 规则按路由器编号把一跳分成正向（编号变大）和负向，禁止“先正后负”。它能消除环路，但非最短路径的数量很不均衡：从路由器 0 到路由器 1 没有任何可用的两跳路径，从 0 到 7 却有 2h−1 条。本地链路的负载因此不均衡，性能下降。</p>
+<p>论文提出的 <strong>parity-sign</strong> 规则再加上奇偶性：连接奇偶性不同的两台路由器的链路称为 odd，奇偶性相同的称为 even，加上方向一共四种链路类型、16 种两跳组合。构造禁止表时保证一点：任意长的跳序列中，最后一条链路的类型永远不会与第一条相同，这样环就不可能形成。按这个规则，任意两台路由器之间至少有 h−1 条两跳路径，加上一跳的最短路径共 h 条，正好够承载一台路由器上 h 个节点的流量。</p>
+<p><img data-src="/images/ICPP2013-RLM-OLM/fig-02.png" alt="图 2：组内完全图上的 parity-sign 路径限制"></p>
+<p>图 2：h &#x3D; 4 时一个组内的 8 台路由器。实线为 odd 链路，虚线为 even 链路；红色虚线是被禁止的两跳组合，绿色点线是允许的组合。</p>
+<h3 id="2-2-OLM：环可以有，逃逸路径必须在"><a href="#2-2-OLM：环可以有，逃逸路径必须在" class="headerlink" title="2.2 OLM：环可以有，逃逸路径必须在"></a>2.2 OLM：环可以有，逃逸路径必须在</h3><p>OLM 的出发点是：包可以在网络里自由移动，甚至形成环路依赖，只要每个包始终有一条无死锁的路径可以到达目的地。OFAR 的逃逸路径在另一个子网（环）上，OLM 的逃逸路径就在 Dragonfly 本身：网络直径是 3，任何位置的包最多 l–g–l 三跳就能到达目的地，只要这三跳还能按 VC 递增的顺序走就行。</p>
+<p>具体规则是：最短路径和 Valiant 路径上的跳照常按递增顺序使用 VC；本地绕行这一跳没有缩短到目的地的距离，所以 <strong>只能进入编号不高于当前 VC 的本地 VC</strong>，并且下游缓冲要能放下整个包。这样绕行不消耗 VC 编号，后面更高的 VC 仍然留给按序前进的逃逸路径。VCT 流控保证包要么整个进入下一个缓冲、要么留在原地，这是 OLM 不能用于 wormhole 的原因。</p>
+<p><img data-src="/images/ICPP2013-RLM-OLM/fig-03.png" alt="图 3：OLM 中在途自适应路径的 VC 使用"></p>
+<p>图 3：a) 注入时就全局绕行；b) 在源组走了一跳最短路径后再全局绕行；c) 在 b) 的基础上，中间组和目的组各有一次本地绕行（虚线箭头，VC 编号不升）。</p>
+<h2 id="3-实验结果"><a href="#3-实验结果" class="headerlink" title="3. 实验结果"></a>3. 实验结果</h2><p>仿真规模为 h &#x3D; 8：16,512 个节点、2,064 台 31 端口路由器、129 个组。VCT 实验用 8 phit 的小包（接近 Cray Cascade 的情形），wormhole 实验用 80 phit、分成 8 个 flit 的包（接近 IBM PERCS 的情形）。</p>
+<p><img data-src="/images/ICPP2013-RLM-OLM/fig-05.png" alt="图 5：VCT 流控下的吞吐"></p>
+<p>图 5：(a) 均匀流量；(b) ADVG+1；(c) ADVG+h。</p>
+<p><strong>VCT。</strong> 均匀流量下，三种在途自适应方案的吞吐都高于最短路由和 PB：即使流量均匀，也会有多个包争用同一条最短链路，绕行可以把这些冲突化解掉。ADVG+h 下，Valiant 和 PB 的吞吐低于 1&#x2F;h &#x3D; 0.125，因为它们不支持本地绕行；PAR-6&#x2F;2 和 OLM 在负载约 0.35 时饱和，RLM 约为 0.3，原因是可用的非最短路径更少。</p>
+<p><strong>本地与全局对抗性流量混合。</strong> 在 ADVG+8 与 ADVL+1 按比例混合、注入负载为 1 的实验中，流量全部为本地流量时，RLM、PAR-6&#x2F;2、OLM 的吞吐分别为 0.61、0.79、0.79 phits&#x2F;(node·cycle)；平均来看 OLM 的吞吐最高，甚至高于本地 VC 多一倍的 PAR-6&#x2F;2。突发消化实验（每个节点发送 1000 个包）中，OLM 的用时平均是 PB 的 36%，RLM 是 42.5%。</p>
+<p><strong>Wormhole。</strong> 流量全部为本地流量时，PB、PAR-6&#x2F;2、RLM 的吞吐为 0.39、0.59、0.54；全部为全局流量时为约 0.125、0.39、0.34。RLM 的突发消化时间平均是 PB 的 43%。PAR-6&#x2F;2 的吞吐最高，一部分原因是 6 个 VC 减轻了队头阻塞。</p>
+<p><strong>阈值。</strong> 绕行阈值仍然需要扫描选取。RLM 加 VCT 的组合最敏感：30%–40% 的阈值有利于均匀流量，50%–60% 有利于对抗性流量，最后取了折中的 45%。</p>
+<h2 id="4-启发"><a href="#4-启发" class="headerlink" title="4. 启发"></a>4. 启发</h2><ul>
+<li><strong>两种方案对应死锁避免的两条经典路线。</strong> RLM 是“限制路径，使依赖图无环”，OLM 是“允许有环，但保留逃逸路径”。前者牺牲路径多样性，换来对流控方式没有要求；后者保留全部自由度，但要求 VCT。</li>
+<li><strong>OLM 的关键是让绕行不消耗 VC 编号。</strong> 没有缩短距离的一跳只能进入同级或更低的 VC，递增顺序就一直够用。逃逸路径放在原网络里，容量和正常路径一样，避开了 OFAR 逃逸环的容量问题。作者后来<a href="/2026/12/02/IPDPS2015-ContentionBasedRouting/">基于竞争的非最短自适应路由</a>直接沿用了 OLM 的绕行策略和死锁避免机制。</li>
+<li><strong>限制路径时要看剩下的路径是否均衡。</strong> sign-only 和 parity-sign 都无死锁，差别在于每对路由器之间还剩多少条可用路径。论文提到 RLM 的做法也可以用于其他组内拓扑。</li>
+<li><strong>VC 数量是硬约束。</strong> 这篇论文的全部工作都是在“VC 数不变”的前提下争取路由自由度。算法上的自由度如果要靠增加缓冲来换，在高基数路由器上通常行不通。</li>
+</ul>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li>Marina García, Enrique Vallejo, Ramón Beivide, Miguel Odriozola, Mateo Valero. <strong>Efficient Routing Mechanisms for Dragonfly Networks.</strong> ICPP 2013. <a target="_blank" rel="noopener" href="https://doi.org/10.1109/ICPP.2013.72">DOI: 10.1109&#x2F;ICPP.2013.72</a></li>
+<li>Marina García et al. <strong>On-the-Fly Adaptive Routing in High-Radix Hierarchical Networks.</strong> ICPP 2012.（本站笔记：<a href="/2026/12/02/ICPP2012-OFAR/">OFAR</a>）</li>
+<li>Nan Jiang, John Kim, William J. Dally. <strong>Indirect Adaptive Routing on Large Scale Interconnection Networks.</strong> ISCA 2009.（本站笔记：<a href="/2026/12/02/ISCA2009-IndirectAdaptiveRouting/">Indirect Adaptive Routing</a>）</li>
+<li>本站笔记：<a href="/2024/04/20/Dragonfly%E6%8B%93%E6%89%91/">Dragonfly 拓扑</a>、<a href="/2026/12/02/IPDPS2015-ContentionBasedRouting/">基于竞争的非最短自适应路由（IPDPS 2015）</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="followme">
+  <span>欢迎关注我的其它发布渠道</span>
+
+  <div class="social-list">
+
+      <div class="social-item">
+          <a target="_blank" class="social-link" href="/atom.xml">
+            <span class="icon">
+              <i class="fa fa-rss"></i>
+            </span>
+
+            <span class="label">RSS</span>
+          </a>
+      </div>
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/" rel="tag"># 论文阅读</a>
+              <a href="/tags/ICPP-2013/" rel="tag"># ICPP 2013</a>
+              <a href="/tags/RLM/" rel="tag"># RLM</a>
+              <a href="/tags/OLM/" rel="tag"># OLM</a>
+              <a href="/tags/Dragonfly/" rel="tag"># Dragonfly</a>
+              <a href="/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/" rel="tag"># 自适应路由</a>
+              <a href="/tags/%E6%AD%BB%E9%94%81%E9%81%BF%E5%85%8D/" rel="tag"># 死锁避免</a>
+              <a href="/tags/%E6%97%A0%E6%AD%BB%E9%94%81%E8%B7%AF%E7%94%B1/" rel="tag"># 无死锁路由</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/02/ICPP2012-OFAR/" rel="prev" title="OFAR：把路由自由度从死锁避免中解耦的在途自适应路由">
+                  <i class="fa fa-angle-left"></i> OFAR：把路由自由度从死锁避免中解耦的在途自适应路由
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/02/HPCA2015-FarEndCongestion/" rel="next" title="远端拥塞：长链路上的幻象拥塞与瞬时拥塞">
+                  远端拥塞：长链路上的幻象拥塞与瞬时拥塞 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Zhengzaishuru</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"zhwang1224/zhwang1224.github.io","issue_term":"pathname","theme":"preferred-color-scheme"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+<div class="knowledge-graph knowledge-graph-sidebar" hidden data-data-url="/graph/data.json">
+  <div class="knowledge-graph-header">
+    <h3 class="sidebar-graph-title"></h3>
+  </div>
+  <div class="knowledge-graph-outer knowledge-graph-outer-sidebar">
+    <div class="graph-container" data-mode="local" data-depth="1" role="img"></div>
+    <button type="button" class="graph-global-btn" aria-label="Open global graph">
+      <svg viewBox="0 0 55 55" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+          s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+          c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+          C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+          c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+          v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+          s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+          C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<div class="graph-global-overlay" hidden>
+  <div class="graph-global-panel" role="dialog" aria-modal="true" aria-labelledby="graph-global-title">
+    <div class="graph-global-toolbar">
+      <h2 id="graph-global-title" class="graph-global-title"></h2>
+      <label class="graph-search">
+        <span class="sr-only"></span>
+        <input type="search" class="graph-search-input" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-tags" checked> <span data-i18n="tags"></span></label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-cats" checked> <span data-i18n="cats"></span></label>
+      <button type="button" class="graph-global-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="graph-container graph-container-global" data-mode="global" data-depth="-1" data-data-url="/graph/data.json" role="img"></div>
+    <div class="graph-zoom-btns">
+      <button type="button" class="graph-zoom-in" aria-label="+">+</button>
+      <button type="button" class="graph-zoom-out" aria-label="-">-</button>
+    </div>
+  </div>
+</div>
+<script src="/js/graph-view.js" defer></script>
+<img src="https://mapmyvisitors.com/map.png?d=0z6rM8EvlBeylymKmr4PTVB4GhLbl_qNPKISkqFFJGg&amp;cl=ffffff" width="1" height="1" alt="" decoding="async" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);border:0;pointer-events:none">
+
+</body>
+</html>

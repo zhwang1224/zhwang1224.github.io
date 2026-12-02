@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+  <meta name="google-site-verification" content="XG3HmIK5QiKsfVuddzIfCazbDqtb6x00NM3uYyjIJBc">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"zhwang1224.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.25.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12,"onmobile":true},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null,"show_result":false},"fold":{"enable":false,"height":500},"language":true,"highlight_theme":"normal"},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":true,"pangu":true,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="ISCA 2006 论文 BlackWidow 阅读笔记。此前十五年的大规模机器大多采用低基数 torus，跳数随规模增长；而路由器总带宽涨了近三个数量级，包长却没变。BlackWidow 用 64 端口的 YARC 路由器搭出带 sidelink 的折叠 Clos，32K 处理器最坏 7 跳；YARC 用 8×8 tile 阵列的分层交叉开关把高基数路由器做进 90 nm ASIC。与 3-D">
+<meta property="og:type" content="article">
+<meta property="og:title" content="BlackWidow：Cray 的 radix-64 折叠 Clos 网络与 YARC 路由器">
+<meta property="og:url" content="https://zhwang1224.github.io/2026/12/02/ISCA2006-BlackWidow/index.html">
+<meta property="og:site_name" content="正在输入">
+<meta property="og:description" content="ISCA 2006 论文 BlackWidow 阅读笔记。此前十五年的大规模机器大多采用低基数 torus，跳数随规模增长；而路由器总带宽涨了近三个数量级，包长却没变。BlackWidow 用 64 端口的 YARC 路由器搭出带 sidelink 的折叠 Clos，32K 处理器最坏 7 跳；YARC 用 8×8 tile 阵列的分层交叉开关把高基数路由器做进 90 nm ASIC。与 3-D">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zhwang1224.github.io/images/ISCA2006-BlackWidow/fig-02.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/ISCA2006-BlackWidow/fig-03.png">
+<meta property="article:published_time" content="2026-12-02T14:30:00.000Z">
+<meta property="article:modified_time" content="2026-12-02T14:30:00.000Z">
+<meta property="article:author" content="Zhengzaishuru">
+<meta property="article:tag" content="BlackWidow">
+<meta property="article:tag" content="ISCA 2006">
+<meta property="article:tag" content="网络拓扑">
+<meta property="article:tag" content="论文阅读">
+<meta property="article:tag" content="路由器微架构">
+<meta property="article:tag" content="高基数网络">
+<meta property="article:tag" content="高基数路由器">
+<meta property="article:tag" content="高性能计算">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://zhwang1224.github.io/images/ISCA2006-BlackWidow/fig-02.png">
+
+
+<link rel="canonical" href="https://zhwang1224.github.io/2026/12/02/ISCA2006-BlackWidow/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://zhwang1224.github.io/2026/12/02/ISCA2006-BlackWidow/","path":"2026/12/02/ISCA2006-BlackWidow/","title":"BlackWidow：Cray 的 radix-64 折叠 Clos 网络与 YARC 路由器"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>BlackWidow：Cray 的 radix-64 折叠 Clos 网络与 YARC 路由器 | 正在输入</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/7.2.0/pangu.umd.js" integrity="sha256-JnmRRnJK7DC6RQJbAJb6AXOM9OmWzS6z8eYultk/48Y=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"forest","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+
+
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quicklink/3.0.1/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://zhwang1224.github.io/2026/12/02/ISCA2006-BlackWidow/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+<link rel="stylesheet" href="/css/graph-view.css">
+<style>
+  /* 语言切换：中文站隐藏“简体中文”，英文站隐藏“English” */
+  html[lang="zh-CN"] .menu-item-lang-zh { display: none; }
+  html[lang="en"] .menu-item-lang-en { display: none; }
+</style>
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="正在输入" type="application/atom+xml">
+<style>mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+}
+
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax="SVG"][justify="left"] {
+  text-align: left;
+}
+
+mjx-container[jax="SVG"][justify="right"] {
+  text-align: right;
+}
+
+g[data-mml-node="merror"] > g {
+  fill: red;
+  stroke: red;
+}
+
+g[data-mml-node="merror"] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+g[data-mml-node="mtable"] > line[data-line] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > rect[data-frame] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+g[data-mml-node="mtable"] > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0,140;
+}
+
+g[data-mml-node="mtable"] > svg {
+  overflow: visible;
+}
+
+[jax="SVG"] mjx-tool {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+[jax="SVG"] mjx-tool > mjx-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+mjx-tool > mjx-tip {
+  display: inline-block;
+  padding: .2em;
+  border: 1px solid #888;
+  font-size: 70%;
+  background-color: #F8F8F8;
+  color: black;
+  box-shadow: 2px 2px 5px #AAAAAA;
+}
+
+g[data-mml-node="maction"][data-toggle] {
+  cursor: pointer;
+}
+
+mjx-status {
+  display: block;
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  min-width: 25%;
+  padding: .2em .4em;
+  border: 1px solid #888;
+  font-size: 90%;
+  background-color: #F8F8F8;
+  color: black;
+}
+
+foreignObject[data-mjx-xml] {
+  font-family: initial;
+  line-height: normal;
+  overflow: visible;
+}
+
+.MathJax path {
+  stroke-width: 3;
+}
+
+mjx-container[display="true"] {
+  overflow: auto hidden;
+}
+
+mjx-container[display="true"] + br {
+  display: none;
+}
+</style></head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">正在输入</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-blog"><a href="/blog/" rel="section"><i class="fa fa-pencil-alt fa-fw"></i>博客</a></li><li class="menu-item menu-item-graph"><a href="/graph/" rel="section"><i class="fa fa-diagram-project fa-fw"></i>图谱</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-statistics"><a href="/stat/" rel="section"><i class="fa fa-chart-bar fa-fw"></i>访问统计</a></li><li class="menu-item menu-item-photography"><a href="/photography/" rel="section"><i class="fa fa-camera fa-fw"></i>摄影</a></li><li class="menu-item menu-item-lang-zh"><a href="/" rel="section"><i class="fa fa-globe fa-fw"></i>简体中文</a></li><li class="menu-item menu-item-lang-en"><a href="/en/" rel="section"><i class="fa fa-globe fa-fw"></i>English</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#BlackWidow%EF%BC%9ACray-%E7%9A%84-radix-64-%E6%8A%98%E5%8F%A0-Clos-%E7%BD%91%E7%BB%9C%E4%B8%8E-YARC-%E8%B7%AF%E7%94%B1%E5%99%A8"><span class="nav-number">1.</span> <span class="nav-text">BlackWidow：Cray 的 radix-64 折叠 Clos 网络与 YARC 路由器</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%B9%8B%E5%89%8D%E7%9A%84%E9%97%AE%E9%A2%98"><span class="nav-number">1.1.</span> <span class="nav-text">1. 之前的问题</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E8%AE%BE%E8%AE%A1"><span class="nav-number">1.2.</span> <span class="nav-text">2. 设计</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-%E5%B8%A6-sidelink-%E7%9A%84%E6%8A%98%E5%8F%A0-Clos"><span class="nav-number">1.2.1.</span> <span class="nav-text">2.1 带 sidelink 的折叠 Clos</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-YARC%EF%BC%9A8%C3%978-tile-%E9%98%B5%E5%88%97"><span class="nav-number">1.2.2.</span> <span class="nav-text">2.2 YARC：8×8 tile 阵列</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-%E8%B7%AF%E7%94%B1%E4%B8%8E%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1"><span class="nav-number">1.2.3.</span> <span class="nav-text">2.3 路由与负载均衡</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C"><span class="nav-number">1.3.</span> <span class="nav-text">3. 实验结果</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%90%AF%E5%8F%91"><span class="nav-number">1.4.</span> <span class="nav-text">4. 启发</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="nav-number">1.5.</span> <span class="nav-text">参考资料</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Zhengzaishuru"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">Zhengzaishuru</p>
+  <div class="site-description" itemprop="description">关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">112</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">36</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">438</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://www.nudt.edu.cn/" title="NUDT → https:&#x2F;&#x2F;www.nudt.edu.cn&#x2F;" rel="noopener me" target="_blank"><i class="fa fa-university fa-fw"></i>NUDT</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://github.com/zhwang1224" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;zhwang1224" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://orcid.org/0009-0006-4936-0025" title="ORCID → https:&#x2F;&#x2F;orcid.org&#x2F;0009-0006-4936-0025" rel="noopener me" target="_blank"><i class="fab fa-orcid fa-fw"></i>ORCID</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+        <div class="sidebar-inner sidebar-post-related">
+          <div class="animated">
+              <div class="links-of-blogroll-title"><i class="fa fa-signs-post fa-fw"></i>
+    相关文章
+  </div>
+  <ul class="popular-posts">
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/IPDPS2015-ContentionBasedRouting/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      基于竞争的非最短自适应路由：用需求而不是队列占用触发绕行
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2024/04/20/Dragonfly%E6%8B%93%E6%89%91/" rel="bookmark">
+        <time class="popular-posts-time">2024-04-20</time>
+        <br>
+      Dragonfly拓扑
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/02/ICS2020-GlobalLinkArrangement/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-02</time>
+        <br>
+      实际 Dragonfly 的全局链路排布：每台路由器的全局端口该连到哪里
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/09/29/Megafly-A-Topology-for-Exascale-Systems/" rel="bookmark">
+        <time class="popular-posts-time">2026-09-29</time>
+        <br>
+      Megafly：面向 E 级系统的三跳间接拓扑
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2025/10/28/Net-within-a-Net/" rel="bookmark">
+        <time class="popular-posts-time">2025-10-28</time>
+        <br>
+      Net within a Net
+      </a>
+    </li>
+  </ul>
+
+          </div>
+        </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://zhwang1224.github.io/2026/12/02/ISCA2006-BlackWidow/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="Zhengzaishuru">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="正在输入">
+      <meta itemprop="description" content="关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="BlackWidow：Cray 的 radix-64 折叠 Clos 网络与 YARC 路由器 | 正在输入">
+      <meta itemprop="description" content="ISCA 2006 论文 BlackWidow 阅读笔记。此前十五年的大规模机器大多采用低基数 torus，跳数随规模增长；而路由器总带宽涨了近三个数量级，包长却没变。BlackWidow 用 64 端口的 YARC 路由器搭出带 sidelink 的折叠 Clos，32K 处理器最坏 7 跳；YARC 用 8×8 tile 阵列的分层交叉开关把高基数路由器做进 90 nm ASIC。与 3-D torus 相比，零负载时延在 30720 节点时低 4× 以上。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          BlackWidow：Cray 的 radix-64 折叠 Clos 网络与 YARC 路由器
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-02 22:30:00" itemprop="dateCreated datePublished" datetime="2026-12-02T22:30:00+08:00">2026-12-02</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/" itemprop="url" rel="index"><span itemprop="name">计算机体系结构</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/" itemprop="url" rel="index"><span itemprop="name">互连网络</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>10 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">ISCA 2006 论文 BlackWidow 阅读笔记。此前十五年的大规模机器大多采用低基数 torus，跳数随规模增长；而路由器总带宽涨了近三个数量级，包长却没变。BlackWidow 用 64 端口的 YARC 路由器搭出带 sidelink 的折叠 Clos，32K 处理器最坏 7 跳；YARC 用 8×8 tile 阵列的分层交叉开关把高基数路由器做进 90 nm ASIC。与 3-D torus 相比，零负载时延在 30720 节点时低 4× 以上。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>BlackWidow（ISCA 2006，Cray 与 Stanford）是第一批把 <strong>高基数路由器</strong> 做成产品的系统之一。在它之前的十五年里，大规模机器大多采用低基数拓扑：Cray T3E、XT3 用 3-D torus，SGI Origin2000 用超立方体，商用路由器的基数也只有 8 到 32。同一时期，单个路由器的总带宽增长了近三个数量级，包长却基本没变。把带宽切成很多条窄链路，比少数几条宽链路更划算，但高基数路由器的仲裁逻辑和布线复杂度随端口数平方增长，流片并不容易。</p>
+<p>BlackWidow 用 64 端口的 YARC 路由器搭出带 sidelink 的折叠 Clos（fat-tree），可扩展到 32K 处理器，最坏直径 7 跳。YARC 把 64 个端口组织成 8×8 的 tile 阵列，每个 tile 内有一个 8×8 子交换；芯片工作在 800 MHz，64 个端口各 18.75 Gb/s，片外总带宽 2.4 Tb/s，采用 90 nm 标准单元工艺，从概念到流片用了 17 个月。与按 Cray XT3 配置的 3-D torus 相比，折叠 Clos 的零负载时延在 576 节点时约低 2×，在 30720 节点时低 4× 以上。</p>
+<span id="more"></span>
+
+<h1 id="BlackWidow：Cray-的-radix-64-折叠-Clos-网络与-YARC-路由器"><a href="#BlackWidow：Cray-的-radix-64-折叠-Clos-网络与-YARC-路由器" class="headerlink" title="BlackWidow：Cray 的 radix-64 折叠 Clos 网络与 YARC 路由器"></a>BlackWidow：Cray 的 radix-64 折叠 Clos 网络与 YARC 路由器</h1><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标题</td>
+<td>The BlackWidow High-Radix Clos Network</td>
+</tr>
+<tr>
+<td>作者</td>
+<td>Steve Scott、Dennis Abts、John Kim、William J. Dally</td>
+</tr>
+<tr>
+<td>机构</td>
+<td>Cray Inc.、Stanford University</td>
+</tr>
+<tr>
+<td>会议</td>
+<td>ISCA 2006（第 33 届 International Symposium on Computer Architecture）</td>
+</tr>
+<tr>
+<td>原文</td>
+<td><a target="_blank" rel="noopener" href="https://doi.org/10.1109/ISCA.2006.40">DOI: 10.1109/ISCA.2006.40</a></td>
+</tr>
+</tbody></table>
+<h2 id="1-之前的问题"><a href="#1-之前的问题" class="headerlink" title="1. 之前的问题"></a>1. 之前的问题</h2><p><strong>低基数 torus 的跳数随规模增长。</strong> BlackWidow 是全局共享内存的向量多处理器，每个处理器可以同时挂起数千个全局内存访问，网络既要有很高的全局带宽，又要有低时延。Torus 的平均跳数随规模变大，头部时延跟着涨；它还需要转弯规则或虚通道（VC）来避免死锁，在对抗性流量下要靠复杂的路由算法做负载均衡。论文还算了一笔账：双向 radix-k torus 上全局流量的平均链路负载是注入带宽的 k/8，基数超过 8 以后，每个端点能拿到的全局带宽就开始下降；随机置换流量下，最坏链路的负载还要再高 4–5 倍。</p>
+<p><strong>高基数路由器不好实现。</strong> 输入排队的交叉开关（crossbar）是低基数路由器的常用结构，但它的仲裁逻辑和布线复杂度都随输入数平方增长。Kim 等人在 ISCA 2005 提出了分层交叉开关（本站笔记：<a href="/2025/10/28/Micro-high-radix-router/">Microarchitecture of a High-Radix Router</a>），YARC 是这一思路在 ASIC 上的落地。</p>
+<p><strong>基数该取多少。</strong> 时延最小的基数由路由器的 aspect ratio 决定：</p>
+<p><mjx-container class="MathJax" jax="SVG" display="true"><svg style="vertical-align: -1.552ex;" xmlns="http://www.w3.org/2000/svg" width="14.807ex" height="4.652ex" role="img" focusable="false" viewBox="0 -1370 6544.8 2056"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D434" d="M208 74Q208 50 254 46Q272 46 272 35Q272 34 270 22Q267 8 264 4T251 0Q249 0 239 0T205 1T141 2Q70 2 50 0H42Q35 7 35 11Q37 38 48 46H62Q132 49 164 96Q170 102 345 401T523 704Q530 716 547 716H555H572Q578 707 578 706L606 383Q634 60 636 57Q641 46 701 46Q726 46 726 36Q726 34 723 22Q720 7 718 4T704 0Q701 0 690 0T651 1T578 2Q484 2 455 0H443Q437 6 437 9T439 27Q443 40 445 43L449 46H469Q523 49 533 63L521 213H283L249 155Q208 86 208 74ZM516 260Q516 271 504 416T490 562L463 519Q447 492 400 412L310 260L413 259Q516 259 516 260Z"></path></g><g data-mml-node="mo" transform="translate(1027.8,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mfrac" transform="translate(2083.6,0)"><g data-mml-node="mrow" transform="translate(220,676)"><g data-mml-node="mi"><path data-c="1D435" d="M231 637Q204 637 199 638T194 649Q194 676 205 682Q206 683 335 683Q594 683 608 681Q671 671 713 636T756 544Q756 480 698 429T565 360L555 357Q619 348 660 311T702 219Q702 146 630 78T453 1Q446 0 242 0Q42 0 39 2Q35 5 35 10Q35 17 37 24Q42 43 47 45Q51 46 62 46H68Q95 46 128 49Q142 52 147 61Q150 65 219 339T288 628Q288 635 231 637ZM649 544Q649 574 634 600T585 634Q578 636 493 637Q473 637 451 637T416 636H403Q388 635 384 626Q382 622 352 506Q352 503 351 500L320 374H401Q482 374 494 376Q554 386 601 434T649 544ZM595 229Q595 273 572 302T512 336Q506 337 429 337Q311 337 310 336Q310 334 293 263T258 122L240 52Q240 48 252 48T333 46Q422 46 429 47Q491 54 543 105T595 229Z"></path></g><g data-mml-node="msub" transform="translate(759,0)"><g data-mml-node="mi"><path data-c="1D461" d="M26 385Q19 392 19 395Q19 399 22 411T27 425Q29 430 36 430T87 431H140L159 511Q162 522 166 540T173 566T179 586T187 603T197 615T211 624T229 626Q247 625 254 615T261 596Q261 589 252 549T232 470L222 433Q222 431 272 431H323Q330 424 330 420Q330 398 317 385H210L174 240Q135 80 135 68Q135 26 162 26Q197 26 230 60T283 144Q285 150 288 151T303 153H307Q322 153 322 145Q322 142 319 133Q314 117 301 95T267 48T216 6T155 -11Q125 -11 98 4T59 56Q57 64 57 83V101L92 241Q127 382 128 383Q128 385 77 385H26Z"></path></g><g data-mml-node="mi" transform="translate(394,-150) scale(0.707)"><path data-c="1D45F" d="M21 287Q22 290 23 295T28 317T38 348T53 381T73 411T99 433T132 442Q161 442 183 430T214 408T225 388Q227 382 228 382T236 389Q284 441 347 441H350Q398 441 422 400Q430 381 430 363Q430 333 417 315T391 292T366 288Q346 288 334 299T322 328Q322 376 378 392Q356 405 342 405Q286 405 239 331Q229 315 224 298T190 165Q156 25 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 114 189T154 366Q154 405 128 405Q107 405 92 377T68 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path></g></g><g data-mml-node="mi" transform="translate(1688.6,0)"><path data-c="6C" d="M42 46H56Q95 46 103 60V68Q103 77 103 91T103 124T104 167T104 217T104 272T104 329Q104 366 104 407T104 482T104 542T103 586T103 603Q100 622 89 628T44 637H26V660Q26 683 28 683L38 684Q48 685 67 686T104 688Q121 689 141 690T171 693T182 694H185V379Q185 62 186 60Q190 52 198 49Q219 46 247 46H263V0H255L232 1Q209 2 183 2T145 3T107 3T57 1L34 0H26V46H42Z"></path><path data-c="6F" d="M28 214Q28 309 93 378T250 448Q340 448 405 380T471 215Q471 120 407 55T250 -10Q153 -10 91 57T28 214ZM250 30Q372 30 372 193V225V250Q372 272 371 288T364 326T348 362T317 390T268 410Q263 411 252 411Q222 411 195 399Q152 377 139 338T126 246V226Q126 130 145 91Q177 30 250 30Z" transform="translate(278,0)"></path><path data-c="67" d="M329 409Q373 453 429 453Q459 453 472 434T485 396Q485 382 476 371T449 360Q416 360 412 390Q410 404 415 411Q415 412 416 414V415Q388 412 363 393Q355 388 355 386Q355 385 359 381T368 369T379 351T388 325T392 292Q392 230 343 187T222 143Q172 143 123 171Q112 153 112 133Q112 98 138 81Q147 75 155 75T227 73Q311 72 335 67Q396 58 431 26Q470 -13 470 -72Q470 -139 392 -175Q332 -206 250 -206Q167 -206 107 -175Q29 -140 29 -75Q29 -39 50 -15T92 18L103 24Q67 55 67 108Q67 155 96 193Q52 237 52 292Q52 355 102 398T223 442Q274 442 318 416L329 409ZM299 343Q294 371 273 387T221 404Q192 404 171 388T145 343Q142 326 142 292Q142 248 149 227T179 192Q196 182 222 182Q244 182 260 189T283 207T294 227T299 242Q302 258 302 292T299 343ZM403 -75Q403 -50 389 -34T348 -11T299 -2T245 0H218Q151 0 138 -6Q118 -15 107 -34T95 -74Q95 -84 101 -97T122 -127T170 -155T250 -167Q319 -167 361 -139T403 -75Z" transform="translate(778,0)"></path></g><g data-mml-node="mo" transform="translate(2966.6,0)"><path data-c="2061" d=""></path></g><g data-mml-node="mi" transform="translate(3133.2,0)"><path data-c="1D441" d="M234 637Q231 637 226 637Q201 637 196 638T191 649Q191 676 202 682Q204 683 299 683Q376 683 387 683T401 677Q612 181 616 168L670 381Q723 592 723 606Q723 633 659 637Q635 637 635 648Q635 650 637 660Q641 676 643 679T653 683Q656 683 684 682T767 680Q817 680 843 681T873 682Q888 682 888 672Q888 650 880 642Q878 637 858 637Q787 633 769 597L620 7Q618 0 599 0Q585 0 582 2Q579 5 453 305L326 604L261 344Q196 88 196 79Q201 46 268 46H278Q284 41 284 38T282 19Q278 6 272 0H259Q228 2 151 2Q123 2 100 2T63 2T46 1Q31 1 31 10Q31 14 34 26T39 40Q41 46 62 46Q130 49 150 85Q154 91 221 362L289 634Q287 635 234 637Z"></path></g></g><g data-mml-node="mi" transform="translate(1890.1,-686)"><path data-c="1D43F" d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 217 683Q271 680 344 680Q485 680 506 683H518Q524 677 524 674T522 656Q517 641 513 637H475Q406 636 394 628Q387 624 380 600T313 336Q297 271 279 198T252 88L243 52Q243 48 252 48T311 46H328Q360 46 379 47T428 54T478 72T522 106T564 161Q580 191 594 228T611 270Q616 273 628 273H641Q647 264 647 262T627 203T583 83T557 9Q555 4 553 3T537 0T494 -1Q483 -1 418 -1T294 0H116Q32 0 32 10Q32 17 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z"></path></g><rect width="4221.2" height="60" x="120" y="220"></rect></g></g></g></svg></mjx-container></p>
+<p>其中 B 是路由器总带宽，t<sub>r</sub> 是每跳路由器时延，N 是网络规模，L 是包长。代入 BlackWidow 的参数（B = 2.4 Tb/s，每跳 20 ns，N = 32K，L = 312）得到 A = 1600，对应的最优基数是 82。实际选了 64，有两个原因：基数取 2 的幂可以省掉整数除法和取模，而 64 和 128 的时延都在最优值的 2% 以内；芯片面积最多放下 200 个 SerDes，radix-64 配 3 bit 宽的端口正好用 192 个，radix-128 只能用 1 bit 宽的端口，总带宽只剩 2/3。</p>
+<h2 id="2-设计"><a href="#2-设计" class="headerlink" title="2. 设计"></a>2. 设计</h2><h3 id="2-1-带-sidelink-的折叠-Clos"><a href="#2-1-带-sidelink-的折叠-Clos" class="headerlink" title="2.1 带 sidelink 的折叠 Clos"></a>2.1 带 sidelink 的折叠 Clos</h3><p>每个处理器有 4 个注入端口，分别接到 4 个完全独立的网络切片（slice）。单个切片内，32 个处理器接到一组 rank 1（R1）路由器上构成 R1 子树，再往上逐级扩展：</p>
+<table>
+<thead>
+<tr>
+<th>网络</th>
+<th>构成</th>
+<th>最大规模</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R1.5</td>
+<td>最多 9 个 R1 子树用 sidelink 直接互连</td>
+<td>288 处理器</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>最多 32 个 R1 子树接到 R2 路由器</td>
+<td>1024 处理器</td>
+</tr>
+<tr>
+<td>R2.5</td>
+<td>最多 9 个 512 处理器的 R2 子树用 sidelink 互连</td>
+<td>约 4.5K 处理器</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>最多 32 个 R2 子树接到 R3 路由器</td>
+<td>16K 处理器</td>
+</tr>
+</tbody></table>
+<p>理论上 9 个 R3 子树再用 sidelink 互连可以到 72K，BlackWidow 的最大配置是 32K。</p>
+<p><strong>Sidelink</strong> 是这个拓扑相对标准 fat-tree 的扩展：同一层的对等子树之间直接拉线，把全局带宽静态地划分给各个对等子树，省掉一层路由器，成本和时延都下降。带宽也可以按需削减（taper）：只装一个 R1 路由器模块，处理器的端口带宽和网络成本同时减半；只连一部分 R1 到 R2 的线缆，则可以进一步节省 R2 路由器和线缆。</p>
+<p><img data-src="/images/ISCA2006-BlackWidow/fig-02.png" alt="图 2：BlackWidow 网络的扩展方式"></p>
+<p>图 2：(a)(b) 用 sidelink 直接互连 R1 子树的 rank 1.5 网络；(c) 最多 1K 处理器的 rank 2 网络，R2/R3 模块上的每颗 radix-64 YARC 被划分成两个 radix-32 虚拟路由器。</p>
+<h3 id="2-2-YARC：8×8-tile-阵列"><a href="#2-2-YARC：8×8-tile-阵列" class="headerlink" title="2.2 YARC：8×8 tile 阵列"></a>2.2 YARC：8×8 tile 阵列</h3><p>YARC 被划分成 8×8 的 tile 阵列，每个 tile 包含一个输入端口、一个输出端口、一个 8×8 子交换及其缓冲。包的路径是：输入缓冲 → 路由计算选出输出列 → 经行总线送到该列交叉点 tile 的行缓冲 → 8×8 子交换选出列内的具体输出端口 → 经列通道到达输出 tile 的列缓冲 → 输出多路选择器。</p>
+<p>与 ISCA 2005 的分层交叉开关相比，YARC 的改动是 <strong>把列缓冲放在输出 tile 而不是子交换的输出端</strong>：利用 ASIC 工艺充裕的布线资源，从每个子交换的每个输出单独拉一条通道到对应的输出端口。这样同一个输出端口的 8 个列缓冲都在同一个 tile 内，全局输出仲裁不需要为线延迟做流水化。</p>
+<p>缓冲是受限资源。输入缓冲为 256 phit，可以覆盖链路往返时延，链路上用虚拟直通（virtual cut-through）流控；512 个行缓冲和 512 个列缓冲只有 16 phit 和 10 phit 深，放不下“credit 时延加一个最大包”，所以芯片内部用 wormhole 流控。所有缓冲按 request 和 response 分成两个 VC，用来避免请求—应答死锁；折叠 Clos 本身无环，不需要额外的 VC。一个包穿过 YARC 要经过 25 级流水，零负载时延 31.25 ns。</p>
+<p><img data-src="/images/ISCA2006-BlackWidow/fig-03.png" alt="图 3：YARC 路由器微架构框图"></p>
+<p>图 3：YARC 的 8×8 tile 阵列，每个 tile 含输入缓冲、行缓冲、列缓冲和一个 8×8 子交换。</p>
+<h3 id="2-3-路由与负载均衡"><a href="#2-3-路由与负载均衡" class="headerlink" title="2.3 路由与负载均衡"></a>2.3 路由与负载均衡</h3><p>路由分两段：先向上（或经 sidelink 横向）到达源和目的的公共祖先，再向下。向下只有一条路径，是确定性的；向上有两种方式。</p>
+<ul>
+<li><strong>确定性哈希</strong>：BlackWidow 的内存一致性模型要求同一地址的请求保序，所以 request 包走确定性路由。哈希值是输入端口、目的处理器和可选哈希位（取自地址的 [20:6] 位）的异或，既把流量摊到所有上行链路，又保证同一 cache line 的请求按序到达。不同层的路由器取可选哈希位的不同子集，避免父节点在子节点已经“用掉”的那几位上再做哈希而失去多样性。</li>
+<li><strong>自适应</strong>：response 包不要求保序，走自适应路由。理想做法是比较所有候选输出端口（最多 32 个）的拥塞程度，但这在 1.25 ns 的时钟周期内做不到。YARC 把决策拆成两级：先选列，只看各列行缓冲深度的最高位，优先选不到半满的；再在列内选行，看列缓冲深度的高两位，按“几乎空 / 半满 / 几乎满”排优先级。</li>
+</ul>
+<p>容错方面，每个 tile 有一张 8 项的路由表，高优先级表项可以覆盖默认表项，让目的地在故障子树下的流量避开故障路由器；链路层用 go-back-N 重传，3 条 lane 中有 lane 重传过多时自动降级为 2 bit 或 1 bit 宽继续工作。</p>
+<h2 id="3-实验结果"><a href="#3-实验结果" class="headerlink" title="3. 实验结果"></a>3. 实验结果</h2><p><strong>零负载时延。</strong> 折叠 Clos 用 radix-64 路由器，3-D torus 按 Cray XT3 的配置，假设均匀随机流量、路由器端口带宽相同：</p>
+<table>
+<thead>
+<tr>
+<th>网络规模</th>
+<th>576</th>
+<th>2304</th>
+<th>9216</th>
+<th>30720</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Torus（μs）</td>
+<td>0.144</td>
+<td>0.210</td>
+<td>0.326</td>
+<td>0.484</td>
+</tr>
+<tr>
+<td>Clos（μs）</td>
+<td>0.078</td>
+<td>0.091</td>
+<td>0.104</td>
+<td>0.116</td>
+</tr>
+</tbody></table>
+<p>网络成本大致正比于路由器总带宽，在对分带宽不变时正比于跳数，所以跳数更少的高基数 Clos 同时降低了时延和成本。</p>
+<p><strong>子交换的规模。</strong> 论文用“所有流量都在同一个子交换上拐弯”的最坏流量比较不同规模的子交换：</p>
+<table>
+<thead>
+<tr>
+<th>子交换</th>
+<th>radix-64 所需个数</th>
+<th>持续吞吐</th>
+<th>缓冲面积</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2×2</td>
+<td>1024</td>
+<td>75.0%</td>
+<td>4096</td>
+</tr>
+<tr>
+<td>4×4</td>
+<td>256</td>
+<td>65.6%</td>
+<td>2048</td>
+</tr>
+<tr>
+<td>8×8</td>
+<td>64</td>
+<td>61.8%</td>
+<td>1024</td>
+</tr>
+<tr>
+<td>16×16</td>
+<td>16</td>
+<td>60.1%</td>
+<td>512</td>
+</tr>
+<tr>
+<td>32×32</td>
+<td>4</td>
+<td>59.3%</td>
+<td>256</td>
+</tr>
+</tbody></table>
+<p>8×8、16×16、32×32 的吞吐几乎相同，更大的子交换缓冲更少。YARC 仍然选了 8×8：8 选 1 仲裁可以在一个 800 MHz 周期内完成，16 选 1 或 32 选 1 则需要更长的周期或流水化的仲裁器；并且 8×8 时端口数等于子交换数，一个 tile 正好放一个输入、一个输出和一个子交换。</p>
+<p><strong>热点竞争。</strong> 对 10,000 个随机置换求平均最坏链路负载。Fat-tree 上全局流量的平均链路负载等于注入带宽，与规模无关；但如果一次传输只走一条路径，最坏链路负载最高是注入带宽的 7.6 倍。把一次传输摊到 32 条路径后，32K 端点时的最坏链路负载降到 1.6 倍。</p>
+<p><strong>芯片。</strong> 面积 289 mm²，其中 SerDes 占约 91.32 mm²，接近三分之一；空闲功耗约 80 W，峰值动态功耗预计 87 W，路由器机柜可以风冷。</p>
+<h2 id="4-启发"><a href="#4-启发" class="headerlink" title="4. 启发"></a>4. 启发</h2><ul>
+<li><strong>基数是算出来的，也是被约束出来的。</strong> aspect ratio 给出理论最优值 82，最后落在 64，起决定作用的是 SerDes 数量上限和端口位宽必须取整数。高基数的收益来自“路由器带宽涨得比包长快”，上限来自引脚和 SerDes，这个逻辑到今天的交换芯片仍然成立。</li>
+<li><strong>高速路由器里的自适应只能用粗粒度信息。</strong> YARC 只看缓冲深度的 1–2 位，并把 64 端口的决策拆成“选列、选行”两级。后来 Dragonfly 上的各种自适应路由，同样是在“用多少拥塞信息、信息有多新”上做取舍。</li>
+<li><strong>保序要求决定了哪些流量能自适应。</strong> request 用确定性哈希、response 用自适应，是把负载均衡的自由度留给不需要保序的那部分流量。</li>
+<li><strong>sidelink 是直连拓扑的前奏。</strong> 对等子树之间直接互连、省掉一层路由器，这个想法再往前走一步，就是同一批作者随后提出的 flattened butterfly 和 <a href="/2024/04/20/Dragonfly%E6%8B%93%E6%89%91/">Dragonfly</a>。</li>
+</ul>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li>Steve Scott, Dennis Abts, John Kim, William J. Dally. <strong>The BlackWidow High-Radix Clos Network.</strong> ISCA 2006. <a target="_blank" rel="noopener" href="https://doi.org/10.1109/ISCA.2006.40">DOI: 10.1109/ISCA.2006.40</a></li>
+<li>John Kim, William J. Dally, Brian Towles, Amit K. Gupta. <strong>Microarchitecture of a High-Radix Router.</strong> ISCA 2005.（本站笔记：<a href="/2025/10/28/Micro-high-radix-router/">Micro high radix router</a>）</li>
+<li>本站笔记：<a href="/2024/04/20/Dragonfly%E6%8B%93%E6%89%91/">Dragonfly 拓扑</a>、<a href="/2026/12/02/ISCA2009-IndirectAdaptiveRouting/">Indirect Adaptive Routing（ISCA 2009）</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="followme">
+  <span>欢迎关注我的其它发布渠道</span>
+
+  <div class="social-list">
+
+      <div class="social-item">
+          <a target="_blank" class="social-link" href="/atom.xml">
+            <span class="icon">
+              <i class="fa fa-rss"></i>
+            </span>
+
+            <span class="label">RSS</span>
+          </a>
+      </div>
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/" rel="tag"># 论文阅读</a>
+              <a href="/tags/ISCA-2006/" rel="tag"># ISCA 2006</a>
+              <a href="/tags/BlackWidow/" rel="tag"># BlackWidow</a>
+              <a href="/tags/%E9%AB%98%E5%9F%BA%E6%95%B0%E8%B7%AF%E7%94%B1%E5%99%A8/" rel="tag"># 高基数路由器</a>
+              <a href="/tags/%E9%AB%98%E5%9F%BA%E6%95%B0%E7%BD%91%E7%BB%9C/" rel="tag"># 高基数网络</a>
+              <a href="/tags/%E7%BD%91%E7%BB%9C%E6%8B%93%E6%89%91/" rel="tag"># 网络拓扑</a>
+              <a href="/tags/%E8%B7%AF%E7%94%B1%E5%99%A8%E5%BE%AE%E6%9E%B6%E6%9E%84/" rel="tag"># 路由器微架构</a>
+              <a href="/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/" rel="tag"># 高性能计算</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/01/arXiv2026-TENT/" rel="prev" title="TENT：把路径选择推迟到切片时刻的声明式传输引擎">
+                  <i class="fa fa-angle-left"></i> TENT：把路径选择推迟到切片时刻的声明式传输引擎
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/02/ISCA2009-IndirectAdaptiveRouting/" rel="next" title="Indirect Adaptive Routing：Dragonfly 上的 CRT、PAR、PB 与 RES">
+                  Indirect Adaptive Routing：Dragonfly 上的 CRT、PAR、PB 与 RES <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Zhengzaishuru</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"zhwang1224/zhwang1224.github.io","issue_term":"pathname","theme":"preferred-color-scheme"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+<div class="knowledge-graph knowledge-graph-sidebar" hidden data-data-url="/graph/data.json">
+  <div class="knowledge-graph-header">
+    <h3 class="sidebar-graph-title"></h3>
+  </div>
+  <div class="knowledge-graph-outer knowledge-graph-outer-sidebar">
+    <div class="graph-container" data-mode="local" data-depth="1" role="img"></div>
+    <button type="button" class="graph-global-btn" aria-label="Open global graph">
+      <svg viewBox="0 0 55 55" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+          s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+          c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+          C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+          c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+          v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+          s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+          C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<div class="graph-global-overlay" hidden>
+  <div class="graph-global-panel" role="dialog" aria-modal="true" aria-labelledby="graph-global-title">
+    <div class="graph-global-toolbar">
+      <h2 id="graph-global-title" class="graph-global-title"></h2>
+      <label class="graph-search">
+        <span class="sr-only"></span>
+        <input type="search" class="graph-search-input" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-tags" checked> <span data-i18n="tags"></span></label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-cats" checked> <span data-i18n="cats"></span></label>
+      <button type="button" class="graph-global-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="graph-container graph-container-global" data-mode="global" data-depth="-1" data-data-url="/graph/data.json" role="img"></div>
+    <div class="graph-zoom-btns">
+      <button type="button" class="graph-zoom-in" aria-label="+">+</button>
+      <button type="button" class="graph-zoom-out" aria-label="-">-</button>
+    </div>
+  </div>
+</div>
+<script src="/js/graph-view.js" defer></script>
+<img src="https://mapmyvisitors.com/map.png?d=0z6rM8EvlBeylymKmr4PTVB4GhLbl_qNPKISkqFFJGg&amp;cl=ffffff" width="1" height="1" alt="" decoding="async" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);border:0;pointer-events:none">
+
+</body>
+</html>
