@@ -1,6 +1,150 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
+    <title>Cerebras WSE 系列：把一整片晶圆做成一颗 AI 芯片</title>
+    <url>/2026/12/03/Cerebras-WSE/</url>
+    <content><![CDATA[<p>WSE（Wafer Scale Engine，晶圆级引擎）是 Cerebras 的 AI 处理器系列。它不把 300 mm 晶圆切成几十颗芯片，而是把晶圆上最大的正方形（215 mm × 215 mm，46,225 mm²）整体做成一颗芯片。从 2019 年至今，这个系列共有 WSE-1、WSE-2、WSE-3 和 WSE-3 Turbo 四款产品，面积始终不变，变化的是工艺、核心设计以及配套的供电和散热。</p>
+<p>WSE 的思路可以用一句话概括：<strong>把计算、内存和互连都留在同一片硅上</strong>。几十万到近百万个小核心各带一块 SRAM，通过片上二维网格相连，由此得到 GPU 依靠 HBM 和线缆难以达到的内存带宽与通信带宽；代价是 SRAM 容量有限，供电、散热和封装都要定制。本文依次介绍各代规格、关键设计、用途的变化，以及它的短板和路线图。</p>
+<span id="more"></span>
+
+<h1 id="Cerebras-WSE-系列：把一整片晶圆做成一颗-AI-芯片"><a href="#Cerebras-WSE-系列：把一整片晶圆做成一颗-AI-芯片" class="headerlink" title="Cerebras WSE 系列：把一整片晶圆做成一颗 AI 芯片"></a>Cerebras WSE 系列：把一整片晶圆做成一颗 AI 芯片</h1><h2 id="一、WSE-是什么"><a href="#一、WSE-是什么" class="headerlink" title="一、WSE 是什么"></a>一、WSE 是什么</h2><p>常规芯片受光刻曝光面积限制，单颗一般不超过约 800 mm²，一片晶圆可以切出几十颗。WSE 不做切割，而是把晶圆中央的曝光单元（die）连成一颗处理器，WSE-2 和 WSE-3 都是 84 个。以 WSE-3 为例，它的面积是 NVIDIA H100（814 mm²）的 57 倍，晶体管有 4 万亿个，H100 为 800 亿个。</p>
+<p>WSE 装在 Cerebras 自研的 CS 系统里，以整机或云服务的形式交付。CS-1 到 CS-3 都是一台整机配一片晶圆，CS-4 改为一个机架放 3 片。</p>
+<p><img data-src="/images/CerebrasWSE/wse3-vs-gpu.png" alt="WSE-3 与 H100 的尺寸对比"></p>
+<p>图 1：WSE-3 占用一片晶圆上最大的正方形，面积为 46,225 mm²；右下角是 814 mm² 的 H100。</p>
+<h2 id="二、四款产品一览"><a href="#二、四款产品一览" class="headerlink" title="二、四款产品一览"></a>二、四款产品一览</h2><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>WSE-1</th>
+<th>WSE-2</th>
+<th>WSE-3</th>
+<th>WSE-3 Turbo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>发布时间</td>
+<td>2019 年 8 月</td>
+<td>2021 年 4 月</td>
+<td>2024 年 3 月</td>
+<td>2026 年 8 月</td>
+</tr>
+<tr>
+<td>工艺（TSMC）</td>
+<td>16 nm</td>
+<td>7 nm</td>
+<td>5 nm</td>
+<td>5 nm</td>
+</tr>
+<tr>
+<td>晶体管</td>
+<td>1.2 万亿</td>
+<td>2.6 万亿</td>
+<td>4 万亿</td>
+<td>4 万亿</td>
+</tr>
+<tr>
+<td>核心数</td>
+<td>40 万</td>
+<td>85 万</td>
+<td>90 万</td>
+<td>90 万</td>
+</tr>
+<tr>
+<td>片上 SRAM</td>
+<td>18 GB</td>
+<td>40 GB</td>
+<td>44 GB</td>
+<td>44 GB</td>
+</tr>
+<tr>
+<td>内存带宽</td>
+<td>9 PB&#x2F;s</td>
+<td>20 PB&#x2F;s</td>
+<td>21 PB&#x2F;s</td>
+<td>43.2 PB&#x2F;s</td>
+</tr>
+<tr>
+<td>Fabric 带宽</td>
+<td>100 Pbit&#x2F;s</td>
+<td>220 Pbit&#x2F;s</td>
+<td>214 Pbit&#x2F;s</td>
+<td>428 Pbit&#x2F;s</td>
+</tr>
+<tr>
+<td>峰值 AI 算力</td>
+<td>未公布</td>
+<td>75 PFLOPS（稀疏）</td>
+<td>125 PFLOPS</td>
+<td>250 PFLOPS</td>
+</tr>
+<tr>
+<td>搭载系统</td>
+<td>CS-1</td>
+<td>CS-2</td>
+<td>CS-3</td>
+<td>CS-4（每机架 3 片）</td>
+</tr>
+</tbody></table>
+<p>表中均为 Cerebras 公布的规格。Fabric 指连接所有核心的片上互连网络；WSE-3 Turbo 的 Fabric 带宽官方以字节计，为 53.5 PB&#x2F;s，这里换算成比特以便对比。</p>
+<p>三次更新的重点各不相同：</p>
+<ul>
+<li><strong>WSE-1 到 WSE-2</strong>：工艺从 16 nm 换到 7 nm，核心数、内存和带宽都增加到两倍以上。</li>
+<li><strong>WSE-2 到 WSE-3</strong>：核心数和 SRAM 只小幅增加，晶体管却多了一半以上。公开资料中能看到的变化是每个核心的数据通路加宽了：WSE-2 每核是 4 路 16 位乘加单元，WSE-3 每核是 8 路 16 位 SIMD，另支持 16 路 8 位。Cerebras 称 WSE-3 在相同功耗下性能是 WSE-2 的两倍。</li>
+<li><strong>WSE-3 到 WSE-3 Turbo</strong>：晶体管数、核心数和 SRAM 容量都不变，改的是系统。CS-4 向晶圆提供约两倍的供电和散热能力，晶圆得以工作在更高的频率，官方给出的算力和内存带宽都是 WSE-3 的两倍。</li>
+</ul>
+<p>算力一行要注意口径：WSE-2 的数字来自 Hot Chips 2022，写明是 FP16 稀疏 75 PFLOPS、稠密 7.5 PFLOPS（按 10 倍稀疏加速计）；WSE-3 和 WSE-3 Turbo 官方只称峰值 AI 算力，未见稠密数字。因此这一行各款之间未必可比，也不宜直接与 GPU 的稠密算力比较。</p>
+<h2 id="三、关键设计"><a href="#三、关键设计" class="headerlink" title="三、关键设计"></a>三、关键设计</h2><h3 id="3-1-从小核心拼成整片晶圆"><a href="#3-1-从小核心拼成整片晶圆" class="headerlink" title="3.1 从小核心拼成整片晶圆"></a>3.1 从小核心拼成整片晶圆</h3><p>WSE 的基本单元是一个很小的可编程核心。以 WSE-2 为例，单核面积为 228 µm × 170 µm，逻辑和 SRAM 各占一半；约 1 万个核心组成一个 17 mm × 30 mm 的 die，84 个 die 组成整片晶圆。WSE-3 沿用这一层次，每个 die 约有 1.07 万个核心。</p>
+<p><img data-src="/images/CerebrasWSE/core-die-wafer.png" alt="从核心到 die 再到整片晶圆的层次"></p>
+<p>图 2：WSE-2 的三级结构：单个核心、约 1 万个核心组成的 die，以及 84 个 die 组成的 215 mm × 215 mm 晶圆。</p>
+<p>相邻 die 之间原本是用于切割的划片槽，没有连线。Cerebras 与 TSMC 合作，在划片槽上增加了长度不到 1 mm 的跨 die 连线。在 WSE-2 公开的设计中，每个核心带一个 5 端口路由器，连接上下左右四个邻居和本核，相邻核心之间一个时钟周期即可到达；die 内的二维网格以同样的带宽延伸过 die 边界。软件因此看到一张覆盖整片晶圆的均匀二维网格，核心之间的通信不经过 SerDes、封装和线缆。</p>
+<p><img data-src="/images/CerebrasWSE/wse3-interconnect.png" alt="WSE-3 的跨 die 互连"></p>
+<p>图 3：die 内的二维网格跨过曝光边界延伸到整片晶圆，并内置冗余以绕开故障。</p>
+<h3 id="3-2-每个核心自带-SRAM"><a href="#3-2-每个核心自带-SRAM" class="headerlink" title="3.2 每个核心自带 SRAM"></a>3.2 每个核心自带 SRAM</h3><p>WSE 没有共享的片外 DRAM，也没有多级缓存。全部内存都是分布在核心旁边的 SRAM，每核 48 kB，单周期可访问；90 万个核心合计约 44 GB。数据从 SRAM 到运算单元只需走几十微米，所以内存带宽能与数据通路的带宽匹配。</p>
+<p>这一点对大模型推理很关键。模型每生成一个 Token，都要把全部权重从内存读一遍，生成速度因此受内存带宽限制。Cerebras 给出的对比是：H100 通过 HBM 读权重，带宽约 3 TB&#x2F;s；WSE-3 的 SRAM 总带宽为 21 PB&#x2F;s，约为前者的 7,000 倍。</p>
+<p><img data-src="/images/CerebrasWSE/memory-bandwidth.png" alt="H100 的 HBM 与 WSE-3 片上 SRAM 的内存带宽对比"></p>
+<p>图 4：GPU 的计算核心经由 HBM 接口读取权重，WSE-3 的权重存放在紧邻计算核心的 SRAM 中。</p>
+<h3 id="3-3-用小核心和冗余换良率"><a href="#3-3-用小核心和冗余换良率" class="headerlink" title="3.3 用小核心和冗余换良率"></a>3.3 用小核心和冗余换良率</h3><p>一片晶圆上必然有制造缺陷，芯片越大越难避开。WSE 的做法是让每个缺陷只损失很小的面积：WSE-3 的单核约 0.05 mm²，一个缺陷只废掉一个核心。晶圆上实际制造了 97 万个核心，启用其中 90 万个；互连网格带有冗余链路，可以绕开坏核。Cerebras 称 WSE-3 启用的硅面积达到 93%。</p>
+<h3 id="3-4-供电、散热与封装"><a href="#3-4-供电、散热与封装" class="headerlink" title="3.4 供电、散热与封装"></a>3.4 供电、散热与封装</h3><p>一颗餐盘大小的芯片无法使用常规封装：硅片和电路板受热后的膨胀量不同，尺寸放大到晶圆级后足以拉断连接。Cerebras 公开的做法包括：晶圆与电路板之间采用可形变的电气连接，晶圆与冷板之间的界面允许滑动，冷却水经多条短回路覆盖整片晶圆以保持温度均匀。</p>
+<p>这些都要靠整机配合，WSE 也一直随 CS 系统交付。WSE-3 Turbo 的提速正是来自这一层：CS-4 采用直接垂直供电，功率转换器放在距晶圆约 0.5 mm 处，末级供电路径上没有 PCB，细节见 <a href="/2026/08/31/HotChips2026-Cerebras-CS4/">CS-4 机架级架构</a>一文。</p>
+<h2 id="四、从训练到推理"><a href="#四、从训练到推理" class="headerlink" title="四、从训练到推理"></a>四、从训练到推理</h2><p>WSE 最初面向训练。在 CS-2 和 CS-3 的训练方案中，权重存放在晶圆外的 MemoryX 存储里，逐层流入晶圆参与计算，晶圆上只保留激活值；多台系统之间通过 SwarmX 做数据并行。</p>
+<p>2024 年 8 月 Cerebras 推出推理云服务，此后产品重心转向大模型推理。推理时模型的每一层被分配到晶圆上的一块区域，区域大小按该层的内存和计算需求确定，权重和 KV Cache 就存在这块区域的 SRAM 里。相邻的层在物理上也相邻，Token 依次流过各个区域，最后一层的输出再送回第一层，生成下一个 Token。</p>
+<p><img data-src="/images/CerebrasWSE/pipeline-execution.png" alt="在单片晶圆上按层流水执行"></p>
+<p>图 5：模型各层映射到相邻的晶圆区域，Token 沿区域流动，末层输出回到首层生成下一个 Token。</p>
+<p>按 Cerebras 的说法，GPU 要用多颗芯片跑一层，WSE 用一部分晶圆就能跑完一层，层与层之间的传递全部发生在片上。服务上线时 Cerebras 引用 Artificial Analysis 的单用户输出速度：Llama 3.1-8B 约 1,800 Token&#x2F;s，Llama 3.1-70B 约 450 Token&#x2F;s。</p>
+<p>模型放不进一片晶圆时，就按层切分到多片晶圆上。通信量大的部分仍留在片内，晶圆之间只传激活值。以 Llama 3.1-70B 为例，FP16 权重约 140 GB，需要 4 片 WSE-3（共 176 GB SRAM）；跨晶圆只需约 100 Gbit&#x2F;s 带宽，不到 CS-3 的 1.2 Tbit&#x2F;s I&#x2F;O 带宽的 10%，对延迟的影响小于 1%。</p>
+<p><img data-src="/images/CerebrasWSE/multi-wafer-scaling.png" alt="大模型跨多片晶圆的映射"></p>
+<p>图 6：Llama 3.1-70B 的 80 层分布在 4 片 WSE-3 上，晶圆之间只传递激活值。</p>
+<h2 id="五、短板与路线图"><a href="#五、短板与路线图" class="headerlink" title="五、短板与路线图"></a>五、短板与路线图</h2><h3 id="5-1-容量是主要短板"><a href="#5-1-容量是主要短板" class="headerlink" title="5.1 容量是主要短板"></a>5.1 容量是主要短板</h3><p>单片晶圆的 SRAM 从 WSE-2 的 40 GB 到 WSE-3 的 44 GB 几乎没有增长，装 3 片晶圆的 CS-4 机架也只有 132 GB。模型越大，需要的晶圆越多，晶圆间互连的延迟就越重要，CS-4 为此把晶圆间延迟降到最低 2 µs。</p>
+<h3 id="5-2-更适合解码"><a href="#5-2-更适合解码" class="headerlink" title="5.2 更适合解码"></a>5.2 更适合解码</h3><p>2026 年 11 月 Cerebras 上线了分解式推理：GPU 负责处理提示（Prefill），CS-3 只负责逐 Token 生成（Decode）。官方实测每兆瓦的 Token 吞吐是纯 CS-3 方案的 5 倍，生成速度不变。可以这样理解：WSE 的 SRAM 带宽用在自回归解码上最划算，提示处理则更适合交给内存容量大的 GPU。</p>
+<h3 id="5-3-路线图"><a href="#5-3-路线图" class="headerlink" title="5.3 路线图"></a>5.3 路线图</h3><p>Cerebras 没有发布过名为 WSE-4 的处理器：CS-4 搭载的是 WSE-3 Turbo，官方公布的下一款处理器名为 WSE-5，将用于 CS-5。未见官方对这一命名的说明；在 2026 年 11 月的财报电话会议上，Cerebras 称 WSE-5 为第五代处理器。据同一场电话会议和当季财报，WSE-5 采用 TSMC 5 nm 工艺，2026 年 6 月 15 日流片，已回片、完成点亮并进入系统测试；CS-5 计划在 2027 年初夏投产，速度目标是 CS-4 的两倍以上。再往后的 CS-6 计划把晶圆级 SRAM 和计算与 3D 堆叠的 DRAM 集成在一起，用来扩大内存容量。截至 2026 年 12 月初，WSE-5 和 CS-6 的详细规格都没有公布。</p>
+<h2 id="六、总结"><a href="#六、总结" class="headerlink" title="六、总结"></a>六、总结</h2><p>WSE 系列七年来的做法没有变：在同一块 46,225 mm² 的硅片上，把小核心、分布式 SRAM 和片上网格做得更密、更快。前两次提升来自工艺换代，WSE-3 Turbo 的提升则来自供电和散热，晶圆级芯片的性能越来越取决于系统工程。</p>
+<p>它的优势和短板都来自 SRAM：带宽极高，所以单用户生成速度快；容量有限，所以大模型要跨多片晶圆，并开始与 GPU 组成分解式推理系统。接下来值得关注的是 WSE-5 的实际规格，以及 CS-6 的 3D 堆叠 DRAM 能否在保持带宽的同时补上容量。</p>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ol>
+<li>Sean Lie, <em>Cerebras Architecture Deep Dive: First Look Inside the HW&#x2F;SW Co-Design for Deep Learning</em>, Hot Chips 34, 2022。WSE-2 的核心、内存、Fabric 与晶圆层次。</li>
+<li>Sean Lie, <em>Wafer-Scale AI: GPU Impossible Performance</em>, Hot Chips 2024。WSE-3 的核心、跨 die 互连与推理映射。</li>
+<li>Cerebras 新闻稿：<a href="https://www.cerebras.ai/press-release/cerebras-systems-unveils-the-industrys-first-trillion-transistor-chip">WSE-1</a>（2019-08-19）、<a href="https://www.cerebras.ai/press-release/cerebras-systems-smashes-the-2-5-trillion-transistor-mark-with-new-second-generation-wafer-scale-engine">WSE-2</a>（2021-04-20）、<a href="https://www.cerebras.ai/press-release/cerebras-announces-third-generation-wafer-scale-engine">WSE-3</a>（2024-03-13）。</li>
+<li><a href="https://www.cerebras.ai/blog/100x-defect-tolerance-how-cerebras-solved-the-yield-problem">100x Defect Tolerance: How Cerebras Solved the Yield Problem</a>，2025-01-13。核心面积、冗余与硅面积利用率。</li>
+<li><a href="https://www.cerebras.ai/blog/introducing-cerebras-cs-4">Introducing Cerebras CS-4</a>（2026-08-18）、<a href="https://www.cerebras.ai/cs4">CS-4 产品页</a>与 <a href="https://www.cerebras.ai/blog/ultrafast-frontier-inference-cerebras-deep-dive-at-hot-chips-2026">Ultrafast Frontier Inference: Cerebras Deep Dive at Hot Chips 2026</a>（2026-08-25）。WSE-3 Turbo 规格、CS-5 与 CS-6。</li>
+<li><a href="https://www.cerebras.ai/blog/what-it-took-to-build-wafer-scale-and-why-it-lasts">What It Took to Build Wafer-Scale, and Why It Lasts</a>，2026-11-05。封装与热设计。</li>
+<li><a href="https://www.cerebras.ai/blog/cerebras-launches-disaggregated-inference">Cerebras launches disaggregated inference</a>，2026-11-17。</li>
+<li><a href="https://investors.cerebras.ai/news-releases/news-release-details/cerebras-systems-delivers-record-revenue-third-quarter-2026">Cerebras Systems Delivers Record Revenue in Third Quarter 2026</a>（2026-11-12）及同日<a href="https://www.fool.com/earnings/call-transcripts/2026/11/13/cerebras-cbrs-q3-2026-earnings-call-transcript/">财报电话会议记录</a>。WSE-5 的工艺、流片与测试进展。</li>
+</ol>
+]]></content>
+      <categories>
+        <category>计算机体系结构</category>
+        <category>晶圆级系统</category>
+      </categories>
+      <tags>
+        <tag>Cerebras</tag>
+        <tag>WSE</tag>
+        <tag>WSE-3</tag>
+        <tag>WSE-3 Turbo</tag>
+        <tag>晶圆级计算</tag>
+        <tag>AI 芯片</tag>
+        <tag>大模型推理</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>LIA：用流量计数器判断非最短路径何时可以缩短</title>
     <url>/2026/12/02/TACO2025-LIA/</url>
     <content><![CDATA[<p>LIA（Latency-Improved Adaptive routing，ACM TACO 2025，巴塞罗那超算中心与 Cantabria 大学）把此前两条线上的工作接到了一起。一条是用交换机里的流量计数器判断流量模式、据此调整 UGAL 的 <a href="/2026/12/02/TMSCS2018-TPR/">TPR</a>；另一条是作者自己的 <a href="/2026/12/02/HiPINEB2018-ValiantRouting/">Restricted Valiant</a> 和 <a href="/2026/12/02/JPDC2019-ACOR/">ACOR</a>，目标是在不引入病态拥塞的前提下缩短非最短路径。论文指出两者各有一个缺陷：TPR 的计数器记录的是实际送出去的流量，网络饱和后这个读数反而下降，路由被误导回最短路径；ACOR 靠“注入受阻”来决定何时加长路径，必须等拥塞传回源端，并且不知道流量模式是什么。</p>
