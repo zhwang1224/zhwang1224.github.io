@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+  <meta name="google-site-verification" content="XG3HmIK5QiKsfVuddzIfCazbDqtb6x00NM3uYyjIJBc">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"zhwang1224.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.25.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12,"onmobile":true},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null,"show_result":false},"fold":{"enable":false,"height":500},"language":true,"highlight_theme":"normal"},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":true,"pangu":true,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="用一张图和一张表对比 AI 训练集群 Scale-Out 网络的三种胖树组网：传统胖树、多轨胖树（MRFT）和多平面胖树（MPFT），说明它们在网卡接线、Spine 是否共享、两层规模和跨轨通信上的区别。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="传统胖树、多轨胖树与多平面胖树">
+<meta property="og:url" content="https://zhwang1224.github.io/2026/12/04/%E5%A4%9A%E8%BD%A8%E4%B8%8E%E5%A4%9A%E5%B9%B3%E9%9D%A2%E8%83%96%E6%A0%91/index.html">
+<meta property="og:site_name" content="正在输入">
+<meta property="og:description" content="用一张图和一张表对比 AI 训练集群 Scale-Out 网络的三种胖树组网：传统胖树、多轨胖树（MRFT）和多平面胖树（MPFT），说明它们在网卡接线、Spine 是否共享、两层规模和跨轨通信上的区别。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zhwang1224.github.io/images/MultiPlane-FatTree/fig-01.png">
+<meta property="article:published_time" content="2026-12-04T14:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-04T14:20:00.000Z">
+<meta property="article:author" content="Zhengzaishuru">
+<meta property="article:tag" content="Fat-Tree">
+<meta property="article:tag" content="MPFT">
+<meta property="article:tag" content="Scale-Out">
+<meta property="article:tag" content="多平面网络">
+<meta property="article:tag" content="多轨网络">
+<meta property="article:tag" content="数据中心网络">
+<meta property="article:tag" content="胖树">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://zhwang1224.github.io/images/MultiPlane-FatTree/fig-01.png">
+
+
+<link rel="canonical" href="https://zhwang1224.github.io/2026/12/04/%E5%A4%9A%E8%BD%A8%E4%B8%8E%E5%A4%9A%E5%B9%B3%E9%9D%A2%E8%83%96%E6%A0%91/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://zhwang1224.github.io/2026/12/04/%E5%A4%9A%E8%BD%A8%E4%B8%8E%E5%A4%9A%E5%B9%B3%E9%9D%A2%E8%83%96%E6%A0%91/","path":"2026/12/04/多轨与多平面胖树/","title":"传统胖树、多轨胖树与多平面胖树"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>传统胖树、多轨胖树与多平面胖树 | 正在输入</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/7.2.0/pangu.umd.js" integrity="sha256-JnmRRnJK7DC6RQJbAJb6AXOM9OmWzS6z8eYultk/48Y=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"forest","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+
+
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quicklink/3.0.1/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://zhwang1224.github.io/2026/12/04/%E5%A4%9A%E8%BD%A8%E4%B8%8E%E5%A4%9A%E5%B9%B3%E9%9D%A2%E8%83%96%E6%A0%91/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+<link rel="stylesheet" href="/css/graph-view.css">
+<style>
+  /* 语言切换：中文站隐藏“简体中文”，英文站隐藏“English” */
+  html[lang="zh-CN"] .menu-item-lang-zh { display: none; }
+  html[lang="en"] .menu-item-lang-en { display: none; }
+</style>
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="正在输入" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">正在输入</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-blog"><a href="/blog/" rel="section"><i class="fa fa-pencil-alt fa-fw"></i>博客</a></li><li class="menu-item menu-item-graph"><a href="/graph/" rel="section"><i class="fa fa-diagram-project fa-fw"></i>图谱</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-statistics"><a href="/stat/" rel="section"><i class="fa fa-chart-bar fa-fw"></i>访问统计</a></li><li class="menu-item menu-item-photography"><a href="/photography/" rel="section"><i class="fa fa-camera fa-fw"></i>摄影</a></li><li class="menu-item menu-item-lang-zh"><a href="/" rel="section"><i class="fa fa-globe fa-fw"></i>简体中文</a></li><li class="menu-item menu-item-lang-en"><a href="/en/" rel="section"><i class="fa fa-globe fa-fw"></i>English</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%BC%A0%E7%BB%9F%E8%83%96%E6%A0%91%E3%80%81%E5%A4%9A%E8%BD%A8%E8%83%96%E6%A0%91%E4%B8%8E%E5%A4%9A%E5%B9%B3%E9%9D%A2%E8%83%96%E6%A0%91"><span class="nav-number">1.</span> <span class="nav-text">传统胖树、多轨胖树与多平面胖树</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E4%BC%A0%E7%BB%9F%E8%83%96%E6%A0%91"><span class="nav-number">1.1.</span> <span class="nav-text">一、传统胖树</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E5%A4%9A%E8%BD%A8%E8%83%96%E6%A0%91%EF%BC%88MRFT%EF%BC%89"><span class="nav-number">1.2.</span> <span class="nav-text">二、多轨胖树（MRFT）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%A4%9A%E5%B9%B3%E9%9D%A2%E8%83%96%E6%A0%91%EF%BC%88MPFT%EF%BC%89"><span class="nav-number">1.3.</span> <span class="nav-text">三、多平面胖树（MPFT）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%AF%B9%E6%AF%94"><span class="nav-number">1.4.</span> <span class="nav-text">四、对比</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="nav-number">1.5.</span> <span class="nav-text">参考资料</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Zhengzaishuru"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">Zhengzaishuru</p>
+  <div class="site-description" itemprop="description">关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">114</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">36</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">444</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://www.nudt.edu.cn/" title="NUDT → https:&#x2F;&#x2F;www.nudt.edu.cn&#x2F;" rel="noopener me" target="_blank"><i class="fa fa-university fa-fw"></i>NUDT</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://github.com/zhwang1224" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;zhwang1224" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://orcid.org/0009-0006-4936-0025" title="ORCID → https:&#x2F;&#x2F;orcid.org&#x2F;0009-0006-4936-0025" rel="noopener me" target="_blank"><i class="fab fa-orcid fa-fw"></i>ORCID</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+        <div class="sidebar-inner sidebar-post-related">
+          <div class="animated">
+              <div class="links-of-blogroll-title"><i class="fa fa-signs-post fa-fw"></i>
+    相关文章
+  </div>
+  <ul class="popular-posts">
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/08/12/MRC-SRv6/" rel="bookmark">
+        <time class="popular-posts-time">2026-08-12</time>
+        <br>
+      使用 MRC 与 SRv6 构建具备韧性的 AI 超级计算机网络
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/09/01/NAIC2026-DragonflyUltra/" rel="bookmark">
+        <time class="popular-posts-time">2026-09-01</time>
+        <br>
+      Dragonfly-Ultra：面向高性能 AI 集群的可扩展、低成本网络架构
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/05/26/ZCube/" rel="bookmark">
+        <time class="popular-posts-time">2026-05-26</time>
+        <br>
+      ZCube
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2025/11/24/HPN/" rel="bookmark">
+        <time class="popular-posts-time">2025-11-24</time>
+        <br>
+      HPN
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2025/11/10/RailX/" rel="bookmark">
+        <time class="popular-posts-time">2025-11-10</time>
+        <br>
+      RailX
+      </a>
+    </li>
+  </ul>
+
+          </div>
+        </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://zhwang1224.github.io/2026/12/04/%E5%A4%9A%E8%BD%A8%E4%B8%8E%E5%A4%9A%E5%B9%B3%E9%9D%A2%E8%83%96%E6%A0%91/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="Zhengzaishuru">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="正在输入">
+      <meta itemprop="description" content="关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="传统胖树、多轨胖树与多平面胖树 | 正在输入">
+      <meta itemprop="description" content="用一张图和一张表对比 AI 训练集群 Scale-Out 网络的三种胖树组网：传统胖树、多轨胖树（MRFT）和多平面胖树（MPFT），说明它们在网卡接线、Spine 是否共享、两层规模和跨轨通信上的区别。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          传统胖树、多轨胖树与多平面胖树
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-04 22:20:00" itemprop="dateCreated datePublished" datetime="2026-12-04T22:20:00+08:00">2026-12-04</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/" itemprop="url" rel="index"><span itemprop="name">人工智能系统</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%AD%E7%BB%83%E7%BD%91%E7%BB%9C/" itemprop="url" rel="index"><span itemprop="name">分布式训练网络</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>5 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">用一张图和一张表对比 AI 训练集群 Scale-Out 网络的三种胖树组网：传统胖树、多轨胖树（MRFT）和多平面胖树（MPFT），说明它们在网卡接线、Spine 是否共享、两层规模和跨轨通信上的区别。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>AI 训练集群中连接各节点 GPU 的 Scale-Out 网络，广泛采用胖树（Fat-Tree，即 Clos）结构。同样是胖树，接线方式不同，两层交换机能接入的 GPU 数量可以相差数倍。本文对比三种做法：传统胖树、多轨胖树（Multi-Rail Fat-Tree，MRFT）和多平面胖树（Multi-Plane Fat-Tree，MPFT）。</p>
+<p>三者的区别可以归结为两个问题：一个节点的多张网卡接到哪些 Leaf 交换机，这些 Leaf 是否共享同一组 Spine。下文的数字统一按 64 端口交换机、每节点 8 块 GPU、每块 GPU 配一张网卡计算。</p>
+<span id="more"></span>
+
+<h1 id="传统胖树、多轨胖树与多平面胖树"><a href="#传统胖树、多轨胖树与多平面胖树" class="headerlink" title="传统胖树、多轨胖树与多平面胖树"></a>传统胖树、多轨胖树与多平面胖树</h1><p><img data-src="/images/MultiPlane-FatTree/fig-01.png" alt="图 1：三种胖树组网的接线方式"></p>
+<p>图 1：三种胖树组网的接线方式。为便于画图，示意图用的是 4 端口交换机和每节点 2 块 GPU。</p>
+<h2 id="一、传统胖树"><a href="#一、传统胖树" class="headerlink" title="一、传统胖树"></a>一、传统胖树</h2><p>胖树用同一种 k 端口交换机搭成多层网络。除最上层外，每台交换机一半端口向下、一半向上，上下行带宽相等。两层（Leaf 和 Spine）最多接 k²&#x2F;2 个端口，三层最多接 k³&#x2F;4 个；k &#x3D; 64 时分别是 2,048 和 65,536。</p>
+<p>传统接法不区分 GPU：一个节点的 8 张网卡接在同一台 Leaf 上。一台 64 端口的 Leaf 有 32 个下行口，只能带 4 个节点，这 4 个节点以外的通信都要经过 Spine。GPU 超过 2,048 块就要加第三层，最长路径从 3 台交换机变成 5 台；按 DeepSeek 论文的估算，每个端点的网络成本也从 4.39 千美元升到 7.5 千美元。</p>
+<h2 id="二、多轨胖树（MRFT）"><a href="#二、多轨胖树（MRFT）" class="headerlink" title="二、多轨胖树（MRFT）"></a>二、多轨胖树（MRFT）</h2><p>多轨胖树的交换机拓扑仍是一张胖树，只改变节点到 Leaf 的接线：各节点内序号相同的 GPU 接到同一组 Leaf，这组 GPU 称为一条轨（rail）。每节点 8 块 GPU 就有 8 条轨，所有轨的 Leaf 再接到共享的 Spine，任意两块 GPU 仍然互通。这种接法也叫 Rail-optimized。</p>
+<p>这样接的依据是训练流量的局部性：节点内的 GPU 之间有 NVLink，跨节点的流量主要发生在序号相同的 GPU 之间。同轨流量在同一台 Leaf 下只经过一台交换机；一台 Leaf 下的节点从 4 个增加到 32 个，更多流量不必经过 Spine。跨轨流量经 Spine 转发，也可以先在节点内经 NVLink 转到目标轨的 GPU 再发出（NCCL 的 PXN 机制）。</p>
+<p>多轨不改变规模上限：所有网卡仍在同一张胖树里，两层最多 2,048 块 GPU，再大仍要加第三层。</p>
+<h2 id="三、多平面胖树（MPFT）"><a href="#三、多平面胖树（MPFT）" class="headerlink" title="三、多平面胖树（MPFT）"></a>三、多平面胖树（MPFT）</h2><p>多平面胖树在多轨的基础上再进一步：各轨不再共享 Spine，每条轨配自己的 Leaf 和 Spine，成为一张独立的两层胖树，称为一个平面（plane）。DeepSeek-V3 的训练集群采用的就是 8 平面的 MPFT，论文把它称为多轨胖树的一个子集。</p>
+<ul>
+<li><strong>规模</strong>：每个平面可接 2,048 张网卡，对应 2,048 个节点；8 个平面共 16,384 块 GPU、768 台交换机，网络仍是两层。</li>
+<li><strong>成本</strong>：按论文估算，每端点成本与两层胖树相同，为 4.39 千美元，比三层胖树低约四成。</li>
+<li><strong>隔离</strong>：各平面独立转发，一个平面的拥塞不会波及其他平面。</li>
+<li><strong>代价</strong>：平面之间没有交换机互连，跨平面流量要先在节点内经 NVLink 或 PCIe 转到目标平面的网卡。论文在同一集群上对比了 MPFT 和 MRFT，all-to-all 通信性能与 2,048 块 GPU 上的训练性能都基本一致。</li>
+</ul>
+<p>以上是一张网卡接一个平面的形态。论文认为更理想的形态是每张网卡带多个物理端口，各接一个平面，对上层仍是一个接口：一个 QP 的数据包分散到所有端口发送，由网卡处理乱序到达。这样单个端口故障不会让 GPU 断连；论文提到 InfiniBand ConnectX-8 已原生支持 4 个平面。相近的做法还有两种：</p>
+<ul>
+<li>阿里云 HPN 把每张网卡的 2×200G 端口分别接到两台 ToR，并在汇聚层分成两个互相隔离的平面，两层网络的单个 Pod 可接约 15,000 块 GPU，详见 <a href="/2025/11/24/HPN/">HPN 笔记</a>。</li>
+<li>把端口拆成多个低速端口还能提高交换机的端口数。例如把 800G 端口拆成 8×100G，51.2T 交换机就从 64 口变成 512 口，8 个平面的两层网络可接 131,072 块 GPU，详见 <a href="/2026/08/12/MRC-SRv6/">MRC 与 SRv6 笔记</a>。</li>
+</ul>
+<h2 id="四、对比"><a href="#四、对比" class="headerlink" title="四、对比"></a>四、对比</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>传统胖树</th>
+<th>多轨胖树（MRFT）</th>
+<th>多平面胖树（MPFT）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>网卡接线</td>
+<td>一个节点的网卡接同一台 Leaf</td>
+<td>同序号 GPU 的网卡接同一组 Leaf</td>
+<td>同序号 GPU 的网卡接同一个平面</td>
+</tr>
+<tr>
+<td>Spine</td>
+<td>全网共享</td>
+<td>各轨共享</td>
+<td>每个平面独立</td>
+</tr>
+<tr>
+<td>一台 Leaf 下的节点数</td>
+<td>4</td>
+<td>32</td>
+<td>32</td>
+</tr>
+<tr>
+<td>两层最大规模</td>
+<td>2,048 块 GPU</td>
+<td>2,048 块 GPU</td>
+<td>16,384 块 GPU</td>
+</tr>
+<tr>
+<td>跨轨或跨平面流量</td>
+<td>不区分轨</td>
+<td>经 Spine，或经节点内转发</td>
+<td>需经节点内转发</td>
+</tr>
+</tbody></table>
+<p>多轨胖树改的是接线，让同轨流量少走一层；多平面胖树改的是拓扑，把一张三层网络换成多张互不相连的两层网络，跨平面的连通交给节点内转发，或由多端口网卡让一块 GPU 同时接入多个平面。</p>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ol>
+<li>Catherine, <a target="_blank" rel="noopener" href="https://www.fibermall.com/blog/dual-plane-and-multi-plane-networking.htm">Dual-Plane and Multi-Plane Networking in AI Computing Centers</a>，FiberMall，2025-12-25。</li>
+<li>Chenggang Zhao et al., <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2505.09343">Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures</a>，ISCA 2025。MPFT 的定义、规模与成本对比，以及与 MRFT 的实测对比。</li>
+<li>Weiyang Wang et al., <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2307.12169">Rail-only: A Low-Cost High-Performance Network for Training LLMs with Trillion Parameters</a>，Hot Interconnects 2024。Rail-optimized 网络的定义。</li>
+<li>Kun Qian et al., Alibaba HPN: A Data Center Network for Large Language Model Training，SIGCOMM 2024。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="followme">
+  <span>欢迎关注我的其它发布渠道</span>
+
+  <div class="social-list">
+
+      <div class="social-item">
+          <a target="_blank" class="social-link" href="/atom.xml">
+            <span class="icon">
+              <i class="fa fa-rss"></i>
+            </span>
+
+            <span class="label">RSS</span>
+          </a>
+      </div>
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E8%83%96%E6%A0%91/" rel="tag"># 胖树</a>
+              <a href="/tags/Fat-Tree/" rel="tag"># Fat-Tree</a>
+              <a href="/tags/%E5%A4%9A%E8%BD%A8%E7%BD%91%E7%BB%9C/" rel="tag"># 多轨网络</a>
+              <a href="/tags/%E5%A4%9A%E5%B9%B3%E9%9D%A2%E7%BD%91%E7%BB%9C/" rel="tag"># 多平面网络</a>
+              <a href="/tags/MPFT/" rel="tag"># MPFT</a>
+              <a href="/tags/Scale-Out/" rel="tag"># Scale-Out</a>
+              <a href="/tags/%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83%E7%BD%91%E7%BB%9C/" rel="tag"># 数据中心网络</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/03/Cerebras-WSE/" rel="prev" title="Cerebras WSE 系列：把一整片晶圆做成一颗 AI 芯片">
+                  <i class="fa fa-angle-left"></i> Cerebras WSE 系列：把一整片晶圆做成一颗 AI 芯片
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Zhengzaishuru</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"zhwang1224/zhwang1224.github.io","issue_term":"pathname","theme":"preferred-color-scheme"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+<div class="knowledge-graph knowledge-graph-sidebar" hidden data-data-url="/graph/data.json">
+  <div class="knowledge-graph-header">
+    <h3 class="sidebar-graph-title"></h3>
+  </div>
+  <div class="knowledge-graph-outer knowledge-graph-outer-sidebar">
+    <div class="graph-container" data-mode="local" data-depth="1" role="img"></div>
+    <button type="button" class="graph-global-btn" aria-label="Open global graph">
+      <svg viewBox="0 0 55 55" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+          s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+          c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+          C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+          c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+          v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+          s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+          C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<div class="graph-global-overlay" hidden>
+  <div class="graph-global-panel" role="dialog" aria-modal="true" aria-labelledby="graph-global-title">
+    <div class="graph-global-toolbar">
+      <h2 id="graph-global-title" class="graph-global-title"></h2>
+      <label class="graph-search">
+        <span class="sr-only"></span>
+        <input type="search" class="graph-search-input" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-tags" checked> <span data-i18n="tags"></span></label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-cats" checked> <span data-i18n="cats"></span></label>
+      <button type="button" class="graph-global-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="graph-container graph-container-global" data-mode="global" data-depth="-1" data-data-url="/graph/data.json" role="img"></div>
+    <div class="graph-zoom-btns">
+      <button type="button" class="graph-zoom-in" aria-label="+">+</button>
+      <button type="button" class="graph-zoom-out" aria-label="-">-</button>
+    </div>
+  </div>
+</div>
+<script src="/js/graph-view.js" defer></script>
+<img src="https://mapmyvisitors.com/map.png?d=0z6rM8EvlBeylymKmr4PTVB4GhLbl_qNPKISkqFFJGg&amp;cl=ffffff" width="1" height="1" alt="" decoding="async" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);border:0;pointer-events:none">
+
+</body>
+</html>

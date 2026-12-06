@@ -11,7 +11,27 @@
   <rights>All rights reserved 2026, Zhengzaishuru</rights>
   <subtitle>关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</subtitle>
   <title>正在输入</title>
-  <updated>2026-12-03T08:50:00.000Z</updated>
+  <updated>2026-12-04T14:20:00.000Z</updated>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="人工智能系统" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/"/>
+    <category term="分布式训练网络" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%AD%E7%BB%83%E7%BD%91%E7%BB%9C/"/>
+    <category term="胖树" scheme="https://zhwang1224.github.io/tags/%E8%83%96%E6%A0%91/"/>
+    <category term="Fat-Tree" scheme="https://zhwang1224.github.io/tags/Fat-Tree/"/>
+    <category term="多轨网络" scheme="https://zhwang1224.github.io/tags/%E5%A4%9A%E8%BD%A8%E7%BD%91%E7%BB%9C/"/>
+    <category term="多平面网络" scheme="https://zhwang1224.github.io/tags/%E5%A4%9A%E5%B9%B3%E9%9D%A2%E7%BD%91%E7%BB%9C/"/>
+    <category term="MPFT" scheme="https://zhwang1224.github.io/tags/MPFT/"/>
+    <category term="Scale-Out" scheme="https://zhwang1224.github.io/tags/Scale-Out/"/>
+    <category term="数据中心网络" scheme="https://zhwang1224.github.io/tags/%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83%E7%BD%91%E7%BB%9C/"/>
+    <id>https://zhwang1224.github.io/2026/12/04/%E5%A4%9A%E8%BD%A8%E4%B8%8E%E5%A4%9A%E5%B9%B3%E9%9D%A2%E8%83%96%E6%A0%91/</id>
+    <link href="https://zhwang1224.github.io/2026/12/04/%E5%A4%9A%E8%BD%A8%E4%B8%8E%E5%A4%9A%E5%B9%B3%E9%9D%A2%E8%83%96%E6%A0%91/"/>
+    <published>2026-12-04T14:20:00.000Z</published>
+    <summary>用一张图和一张表对比 AI 训练集群 Scale-Out 网络的三种胖树组网：传统胖树、多轨胖树（MRFT）和多平面胖树（MPFT），说明它们在网卡接线、Spine 是否共享、两层规模和跨轨通信上的区别。</summary>
+    <title>传统胖树、多轨胖树与多平面胖树</title>
+    <updated>2026-12-04T14:20:00.000Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Zhengzaishuru</name>
@@ -404,23 +424,5 @@
     <summary>arXiv 2026 论文 NetKV 阅读笔记。PD 分离推理中，KV Cache 要先经数据中心网络送到 Decode 实例才能开始解码，传输时间直接计入 TTFT，而现有调度器只看计算负载和前缀缓存命中，不知道两个实例之间的拓扑距离和拥塞。NetKV 让运维方通过“网络代价 oracle”向调度器暴露实例对的局部性层级、各层带宽和拥塞比例，调度器为每个候选估计“传输 + 排队 + 首步解码”时间并贪心取最小。64 GPU 四层 fat-tree 仿真中，平均 TTFT 相对轮询最多降低 21.2%，相对调优的缓存+负载感知调度最多降低 17.6%，SLO 达标率最多提高 20.1 个百分点；消融显示八到九成的收益来自静态的层级表。</summary>
     <title>NetKV：把网络拓扑纳入 PD 分离推理的 Decode 实例选择</title>
     <updated>2026-11-30T09:11:06.481Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="人工智能系统" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="Nuska" scheme="https://zhwang1224.github.io/tags/Nuska/"/>
-    <category term="大模型推理" scheme="https://zhwang1224.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/"/>
-    <category term="Prefill-Decode 分离" scheme="https://zhwang1224.github.io/tags/Prefill-Decode-%E5%88%86%E7%A6%BB/"/>
-    <category term="流调度" scheme="https://zhwang1224.github.io/tags/%E6%B5%81%E8%B0%83%E5%BA%A6/"/>
-    <category term="KV Cache" scheme="https://zhwang1224.github.io/tags/KV-Cache/"/>
-    <id>https://zhwang1224.github.io/2026/11/27/arXiv2026-Nuska/</id>
-    <link href="https://zhwang1224.github.io/2026/11/27/arXiv2026-Nuska/"/>
-    <published>2026-11-27T08:00:00.000Z</published>
-    <summary>arXiv 2026 论文 Nuska 阅读笔记。PD 分离推理的 Prefill 阶段同时存在 KV-Cache 复用拉取、EP/SP 集合通信和 P2D 传输三类流，它们在共享链路上相互争抢，而 SJF、EDF 等阶段无关的调度恰好把带宽让给了最能等的流。Nuska 观察到请求的 TTFT deadline 会随 Prefill 推进逐步落实到每条流上，用反向多级队列实现“延后—提升”，在不知道精确松弛度的情况下近似最小松弛度优先（LLF）。测试床上平均 TTFT 降低 20.7%–32.3%，仿真中 TTFT SLO 达标率提升 1.2×–2.4×。</summary>
-    <title>Nuska：按松弛度调度分离式 LLM 推理的多阶段通信</title>
-    <updated>2026-11-27T07:41:08.754Z</updated>
   </entry>
 </feed>
