@@ -11,7 +11,27 @@
   <rights>All rights reserved 2026, Zhengzaishuru</rights>
   <subtitle>关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</subtitle>
   <title>正在输入</title>
-  <updated>2026-12-04T14:20:00.000Z</updated>
+  <updated>2026-12-07T13:50:00.000Z</updated>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="人工智能系统" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="ISCA 2026" scheme="https://zhwang1224.github.io/tags/ISCA-2026/"/>
+    <category term="BusyBarn" scheme="https://zhwang1224.github.io/tags/BusyBarn/"/>
+    <category term="晶圆级计算" scheme="https://zhwang1224.github.io/tags/%E6%99%B6%E5%9C%86%E7%BA%A7%E8%AE%A1%E7%AE%97/"/>
+    <category term="大模型推理" scheme="https://zhwang1224.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/"/>
+    <category term="算子映射" scheme="https://zhwang1224.github.io/tags/%E7%AE%97%E5%AD%90%E6%98%A0%E5%B0%84/"/>
+    <category term="容错路由" scheme="https://zhwang1224.github.io/tags/%E5%AE%B9%E9%94%99%E8%B7%AF%E7%94%B1/"/>
+    <category term="集合通信" scheme="https://zhwang1224.github.io/tags/%E9%9B%86%E5%90%88%E9%80%9A%E4%BF%A1/"/>
+    <id>https://zhwang1224.github.io/2026/12/07/ISCA2026-BusyBarn/</id>
+    <link href="https://zhwang1224.github.io/2026/12/07/ISCA2026-BusyBarn/"/>
+    <published>2026-12-07T13:50:00.000Z</published>
+    <summary>ISCA 2026 论文 BusyBarn 阅读笔记。芯粒式晶圆级系统是两级二维网格，制造缺陷和运行时故障又会打破网格的规则性。BusyBarn 把裸片分组做流水线并按哈密顿环路排布，让解码时最后一层回到第一层的路径也很短；组内用通信距离与最大负载组成的混合损失做模拟退火；通信由 BALD 在存活拓扑上逐跳分配链路并回溯最热链路。仿真中故障下的集合通信带宽最高为 XY 路由的 2.55×，端到端加速 1.08–2.14×，几何平均 1.40×。</summary>
+    <title>BusyBarn：晶圆级 LLM 推理的分层映射与容错通信调度</title>
+    <updated>2026-12-07T13:50:00.000Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Zhengzaishuru</name>
@@ -406,23 +426,5 @@
     <summary>arXiv 2026 论文 TENT 阅读笔记。Agentic 多轮推理让 KVCache 迁移成为关键路径上的大象流，而 Mooncake TE、NIXL、UCCL 等传输引擎在初始化时就绑定后端和路径，造成互连孤岛、慢网卡拖住整次传输、故障要靠人工恢复。TENT 让应用只声明传输意图，把路径选择推迟到切片时刻：大传输切成 64 KB 起的切片，按遥测估计的完成时间喷洒到各条 rail，直接写入目的偏移，失败后在数据平面内换路重试。SGLang HiCache 测试中吞吐为 Mooncake TE 的 1.36×、P90 TTFT 低 26.4%，单块网卡失效时吞吐下跌不到 50 ms。</summary>
     <title>TENT：把路径选择推迟到切片时刻的声明式传输引擎</title>
     <updated>2026-12-01T11:30:00.000Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="人工智能系统" scheme="https://zhwang1224.github.io/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="NetKV" scheme="https://zhwang1224.github.io/tags/NetKV/"/>
-    <category term="大模型推理" scheme="https://zhwang1224.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/"/>
-    <category term="Prefill-Decode 分离" scheme="https://zhwang1224.github.io/tags/Prefill-Decode-%E5%88%86%E7%A6%BB/"/>
-    <category term="KV Cache" scheme="https://zhwang1224.github.io/tags/KV-Cache/"/>
-    <category term="请求调度" scheme="https://zhwang1224.github.io/tags/%E8%AF%B7%E6%B1%82%E8%B0%83%E5%BA%A6/"/>
-    <id>https://zhwang1224.github.io/2026/11/30/arXiv2026-NetKV/</id>
-    <link href="https://zhwang1224.github.io/2026/11/30/arXiv2026-NetKV/"/>
-    <published>2026-11-30T09:00:00.000Z</published>
-    <summary>arXiv 2026 论文 NetKV 阅读笔记。PD 分离推理中，KV Cache 要先经数据中心网络送到 Decode 实例才能开始解码，传输时间直接计入 TTFT，而现有调度器只看计算负载和前缀缓存命中，不知道两个实例之间的拓扑距离和拥塞。NetKV 让运维方通过“网络代价 oracle”向调度器暴露实例对的局部性层级、各层带宽和拥塞比例，调度器为每个候选估计“传输 + 排队 + 首步解码”时间并贪心取最小。64 GPU 四层 fat-tree 仿真中，平均 TTFT 相对轮询最多降低 21.2%，相对调优的缓存+负载感知调度最多降低 17.6%，SLO 达标率最多提高 20.1 个百分点；消融显示八到九成的收益来自静态的层级表。</summary>
-    <title>NetKV：把网络拓扑纳入 PD 分离推理的 Decode 实例选择</title>
-    <updated>2026-11-30T09:11:06.481Z</updated>
   </entry>
 </feed>

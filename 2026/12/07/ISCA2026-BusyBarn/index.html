@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+  <meta name="google-site-verification" content="XG3HmIK5QiKsfVuddzIfCazbDqtb6x00NM3uYyjIJBc">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"zhwang1224.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.25.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12,"onmobile":true},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":null,"show_result":false},"fold":{"enable":false,"height":500},"language":true,"highlight_theme":"normal"},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":true,"pangu":true,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="ISCA 2026 论文 BusyBarn 阅读笔记。芯粒式晶圆级系统是两级二维网格，制造缺陷和运行时故障又会打破网格的规则性。BusyBarn 把裸片分组做流水线并按哈密顿环路排布，让解码时最后一层回到第一层的路径也很短；组内用通信距离与最大负载组成的混合损失做模拟退火；通信由 BALD 在存活拓扑上逐跳分配链路并回溯最热链路。仿真中故障下的集合通信带宽最高为 XY 路由的 2.55×，端到端加">
+<meta property="og:type" content="article">
+<meta property="og:title" content="BusyBarn：晶圆级 LLM 推理的分层映射与容错通信调度">
+<meta property="og:url" content="https://zhwang1224.github.io/2026/12/07/ISCA2026-BusyBarn/index.html">
+<meta property="og:site_name" content="正在输入">
+<meta property="og:description" content="ISCA 2026 论文 BusyBarn 阅读笔记。芯粒式晶圆级系统是两级二维网格，制造缺陷和运行时故障又会打破网格的规则性。BusyBarn 把裸片分组做流水线并按哈密顿环路排布，让解码时最后一层回到第一层的路径也很短；组内用通信距离与最大负载组成的混合损失做模拟退火；通信由 BALD 在存活拓扑上逐跳分配链路并回溯最热链路。仿真中故障下的集合通信带宽最高为 XY 路由的 2.55×，端到端加">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zhwang1224.github.io/images/ISCA2026-BusyBarn/fig-01.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/ISCA2026-BusyBarn/fig-06.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/ISCA2026-BusyBarn/fig-07.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/ISCA2026-BusyBarn/fig-04.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/ISCA2026-BusyBarn/fig-05.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/ISCA2026-BusyBarn/fig-08.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/ISCA2026-BusyBarn/fig-12.png">
+<meta property="og:image" content="https://zhwang1224.github.io/images/ISCA2026-BusyBarn/fig-14.png">
+<meta property="article:published_time" content="2026-12-07T13:50:00.000Z">
+<meta property="article:modified_time" content="2026-12-07T13:50:00.000Z">
+<meta property="article:author" content="Zhengzaishuru">
+<meta property="article:tag" content="BusyBarn">
+<meta property="article:tag" content="ISCA 2026">
+<meta property="article:tag" content="大模型推理">
+<meta property="article:tag" content="容错路由">
+<meta property="article:tag" content="晶圆级计算">
+<meta property="article:tag" content="算子映射">
+<meta property="article:tag" content="论文阅读">
+<meta property="article:tag" content="集合通信">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://zhwang1224.github.io/images/ISCA2026-BusyBarn/fig-01.png">
+
+
+<link rel="canonical" href="https://zhwang1224.github.io/2026/12/07/ISCA2026-BusyBarn/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://zhwang1224.github.io/2026/12/07/ISCA2026-BusyBarn/","path":"2026/12/07/ISCA2026-BusyBarn/","title":"BusyBarn：晶圆级 LLM 推理的分层映射与容错通信调度"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>BusyBarn：晶圆级 LLM 推理的分层映射与容错通信调度 | 正在输入</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/7.2.0/pangu.umd.js" integrity="sha256-JnmRRnJK7DC6RQJbAJb6AXOM9OmWzS6z8eYultk/48Y=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"forest","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+
+
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quicklink/3.0.1/quicklink.umd.js" integrity="sha256-44BednzIpUeQJcY8qtLyarFu0UCCTbgmWOvaoehiFQQ=" crossorigin="anonymous" defer></script>
+  <script class="next-config" data-name="quicklink" type="application/json">{"enable":true,"home":false,"archive":false,"delay":true,"timeout":3000,"priority":true,"ignores":null,"url":"https://zhwang1224.github.io/2026/12/07/ISCA2026-BusyBarn/"}</script>
+  <script src="/js/third-party/quicklink.js" defer></script>
+<link rel="stylesheet" href="/css/graph-view.css">
+<style>
+  /* 语言切换：中文站隐藏“简体中文”，英文站隐藏“English” */
+  html[lang="zh-CN"] .menu-item-lang-zh { display: none; }
+  html[lang="en"] .menu-item-lang-en { display: none; }
+</style>
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="正在输入" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">正在输入</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-blog"><a href="/blog/" rel="section"><i class="fa fa-pencil-alt fa-fw"></i>博客</a></li><li class="menu-item menu-item-graph"><a href="/graph/" rel="section"><i class="fa fa-diagram-project fa-fw"></i>图谱</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-statistics"><a href="/stat/" rel="section"><i class="fa fa-chart-bar fa-fw"></i>访问统计</a></li><li class="menu-item menu-item-photography"><a href="/photography/" rel="section"><i class="fa fa-camera fa-fw"></i>摄影</a></li><li class="menu-item menu-item-lang-zh"><a href="/" rel="section"><i class="fa fa-globe fa-fw"></i>简体中文</a></li><li class="menu-item menu-item-lang-en"><a href="/en/" rel="section"><i class="fa fa-globe fa-fw"></i>English</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#BusyBarn%EF%BC%9A%E6%99%B6%E5%9C%86%E7%BA%A7-LLM-%E6%8E%A8%E7%90%86%E7%9A%84%E5%88%86%E5%B1%82%E6%98%A0%E5%B0%84%E4%B8%8E%E5%AE%B9%E9%94%99%E9%80%9A%E4%BF%A1%E8%B0%83%E5%BA%A6"><span class="nav-number">1.</span> <span class="nav-text">BusyBarn：晶圆级 LLM 推理的分层映射与容错通信调度</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%83%8C%E6%99%AF"><span class="nav-number">1.1.</span> <span class="nav-text">1. 背景</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E5%8A%A8%E6%9C%BA"><span class="nav-number">1.2.</span> <span class="nav-text">2. 动机</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E8%AE%BE%E8%AE%A1"><span class="nav-number">1.3.</span> <span class="nav-text">3. 设计</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-LR-%E8%A1%A8%E7%A4%BA%E6%B3%95%E4%B8%8E%E6%A1%86%E6%9E%B6"><span class="nav-number">1.3.1.</span> <span class="nav-text">3.1 LR 表示法与框架</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E5%88%86%E5%B1%82%E6%98%A0%E5%B0%84"><span class="nav-number">1.3.2.</span> <span class="nav-text">3.2 分层映射</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-BALD%EF%BC%9A%E8%B4%9F%E8%BD%BD%E4%B8%8E%E8%B7%9D%E7%A6%BB%E6%84%9F%E7%9F%A5%E7%9A%84%E9%93%BE%E8%B7%AF%E5%88%86%E9%85%8D"><span class="nav-number">1.3.3.</span> <span class="nav-text">3.3 BALD：负载与距离感知的链路分配</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C"><span class="nav-number">1.4.</span> <span class="nav-text">4. 实验结果</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-%E9%9B%86%E5%90%88%E9%80%9A%E4%BF%A1"><span class="nav-number">1.4.1.</span> <span class="nav-text">4.1 集合通信</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-%E6%98%A0%E5%B0%84"><span class="nav-number">1.4.2.</span> <span class="nav-text">4.2 映射</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-%E7%AB%AF%E5%88%B0%E7%AB%AF"><span class="nav-number">1.4.3.</span> <span class="nav-text">4.3 端到端</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-%E6%B6%88%E8%9E%8D%E4%B8%8E%E8%BF%90%E8%A1%8C%E6%97%B6%E9%97%B4"><span class="nav-number">1.4.4.</span> <span class="nav-text">4.4 消融与运行时间</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E6%80%BB%E7%BB%93%E4%B8%8E%E6%80%9D%E8%80%83"><span class="nav-number">1.5.</span> <span class="nav-text">5. 总结与思考</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="nav-number">1.6.</span> <span class="nav-text">参考资料</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Zhengzaishuru"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">Zhengzaishuru</p>
+  <div class="site-description" itemprop="description">关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">115</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">36</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">447</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://www.nudt.edu.cn/" title="NUDT → https:&#x2F;&#x2F;www.nudt.edu.cn&#x2F;" rel="noopener me" target="_blank"><i class="fa fa-university fa-fw"></i>NUDT</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://github.com/zhwang1224" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;zhwang1224" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://orcid.org/0009-0006-4936-0025" title="ORCID → https:&#x2F;&#x2F;orcid.org&#x2F;0009-0006-4936-0025" rel="noopener me" target="_blank"><i class="fab fa-orcid fa-fw"></i>ORCID</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+        <div class="sidebar-inner sidebar-post-related">
+          <div class="animated">
+              <div class="links-of-blogroll-title"><i class="fa fa-signs-post fa-fw"></i>
+    相关文章
+  </div>
+  <ul class="popular-posts">
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/07/13/ASPLOS2026-Ouroboros/" rel="bookmark">
+        <time class="popular-posts-time">2026-07-13</time>
+        <br>
+      ASPLOS2026-Ouroboros
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/03/Cerebras-WSE/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-03</time>
+        <br>
+      Cerebras WSE 系列：把一整片晶圆做成一颗 AI 芯片
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/08/31/HotChips2026-Cerebras-CS4/" rel="bookmark">
+        <time class="popular-posts-time">2026-08-31</time>
+        <br>
+      Hot Chips 2026 Cerebras CS-4：晶圆级引擎的机架级架构
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/09/29/SIGCOMM2026-100KGPUs/" rel="bookmark">
+        <time class="popular-posts-time">2026-09-29</time>
+        <br>
+      连接 10 万+ GPU：Meta 面向大规模 LLM 训练的通信栈
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/09/01/NAIC2026-DragonflyUltra/" rel="bookmark">
+        <time class="popular-posts-time">2026-09-01</time>
+        <br>
+      Dragonfly-Ultra：面向高性能 AI 集群的可扩展、低成本网络架构
+      </a>
+    </li>
+  </ul>
+
+          </div>
+        </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://zhwang1224.github.io/2026/12/07/ISCA2026-BusyBarn/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="Zhengzaishuru">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="正在输入">
+      <meta itemprop="description" content="关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="BusyBarn：晶圆级 LLM 推理的分层映射与容错通信调度 | 正在输入">
+      <meta itemprop="description" content="ISCA 2026 论文 BusyBarn 阅读笔记。芯粒式晶圆级系统是两级二维网格，制造缺陷和运行时故障又会打破网格的规则性。BusyBarn 把裸片分组做流水线并按哈密顿环路排布，让解码时最后一层回到第一层的路径也很短；组内用通信距离与最大负载组成的混合损失做模拟退火；通信由 BALD 在存活拓扑上逐跳分配链路并回溯最热链路。仿真中故障下的集合通信带宽最高为 XY 路由的 2.55×，端到端加速 1.08–2.14×，几何平均 1.40×。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          BusyBarn：晶圆级 LLM 推理的分层映射与容错通信调度
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-07 21:50:00" itemprop="dateCreated datePublished" datetime="2026-12-07T21:50:00+08:00">2026-12-07</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B3%BB%E7%BB%9F/" itemprop="url" rel="index"><span itemprop="name">人工智能系统</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>24 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">ISCA 2026 论文 BusyBarn 阅读笔记。芯粒式晶圆级系统是两级二维网格，制造缺陷和运行时故障又会打破网格的规则性。BusyBarn 把裸片分组做流水线并按哈密顿环路排布，让解码时最后一层回到第一层的路径也很短；组内用通信距离与最大负载组成的混合损失做模拟退火；通信由 BALD 在存活拓扑上逐跳分配链路并回溯最热链路。仿真中故障下的集合通信带宽最高为 XY 路由的 2.55×，端到端加速 1.08–2.14×，几何平均 1.40×。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>BusyBarn（ISCA 2026，香港科技大学（广州））研究怎样在 <strong>芯粒式晶圆级系统</strong> 上部署 LLM 推理。这类系统用硅中介层把几十颗计算裸片和 HBM 拼成两级二维网格：裸片之间走 D2D 链路，裸片内部是核心组成的 NoC。作者认为现有部署方法有三处不匹配。一是层到裸片的 ZigZag 映射没有考虑自回归解码中“最后一层回到第一层”的通信。二是裸片内映射只按跳数优化，忽视了算子依赖造成的计算和链路负载不均。三是通信优化集中在理想网格上的 AllReduce，而混合并行下的流量主要是局部的点对点和多播，制造缺陷和运行时故障还会打破网格的规则性。</p>
+<p>BusyBarn 的做法是 <strong>分层映射 + BALD 链路分配</strong>。裸片先分组，组间做流水线并行，用模拟退火把各组排成哈密顿环路；组内用另一个模拟退火放置算子，损失是“通信距离之和 + 链路、张量核心、向量单元各自的最大负载”。通信由 BALD 为每个点对点或多播任务逐跳挑选链路，再对最拥挤链路上的任务做禁忌回溯，结果写入路由器查找表；只要存活的图仍然连通，任意节点或链路故障都能绕开。在作者的事件驱动仿真器上，故障场景下 BALD 的 All-Gather &#x2F; All-to-All 带宽最高是 XY 路由的 <strong>2.55×</strong>；端到端相对“Tangram ZigZag + Gemini + XY-YX-FT”基线加速 <strong>1.08–2.14×</strong>，几何平均 <strong>1.40×</strong>。</p>
+<span id="more"></span>
+
+<h1 id="BusyBarn：晶圆级-LLM-推理的分层映射与容错通信调度"><a href="#BusyBarn：晶圆级-LLM-推理的分层映射与容错通信调度" class="headerlink" title="BusyBarn：晶圆级 LLM 推理的分层映射与容错通信调度"></a>BusyBarn：晶圆级 LLM 推理的分层映射与容错通信调度</h1><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标题</td>
+<td>Mapping and Communication Optimizations with Fault Tolerance for Wafer-Scale LLM Inference</td>
+</tr>
+<tr>
+<td>作者</td>
+<td>Junwei Cui、Le Qin、Weilin Cai、Jiayi Huang</td>
+</tr>
+<tr>
+<td>机构</td>
+<td>香港科技大学（广州）</td>
+</tr>
+<tr>
+<td>会议</td>
+<td>ISCA 2026（2026 ACM&#x2F;IEEE 第 53 届国际计算机体系结构研讨会），第 951–968 页</td>
+</tr>
+<tr>
+<td>原文</td>
+<td><a target="_blank" rel="noopener" href="https://doi.org/10.1109/ISCA66397.2026.00076">DOI: 10.1109&#x2F;ISCA66397.2026.00076</a>，代码：<a target="_blank" rel="noopener" href="https://github.com/redbird-arch/isca2026-busybarn-artifact">redbird-arch&#x2F;isca2026-busybarn-artifact</a></td>
+</tr>
+</tbody></table>
+<h2 id="1-背景"><a href="#1-背景" class="headerlink" title="1. 背景"></a>1. 背景</h2><p><strong>目标平台。</strong> 晶圆级集成有两条路线。Cerebras WSE 在整片晶圆上单片制造数十万个核心和片上 SRAM（见本站 <a href="/2026/12/03/Cerebras-WSE/">Cerebras WSE 系列</a>）；本文关注另一条，即 <strong>晶圆级芯粒集成</strong>：用先进封装把已知合格的计算裸片和存储裸片排成阵列。目标系统是一个两级二维网格：</p>
+<ul>
+<li><strong>裸片之间</strong>：相邻裸片经 D2D 链路相连，每条链路由多条 SerDes 通道组成，接口处做 AXI 到 UCIe 的协议转换；HBM 接在裸片的角上。</li>
+<li><strong>裸片之内</strong>：二维网格 NoC 连接同构核心。每个核心相当于一个 NPU，张量核心、向量单元、私有缓冲区和路由器经交叉开关相连。</li>
+<li><strong>与 Cerebras 的区别</strong>：每颗裸片都带本地 HBM 或 DDR，一个核心可以分时执行多个算子（论文称时空复用），而 Cerebras 主要依靠晶圆上的空间并行。</li>
+</ul>
+<p>评估中的通用参数：片上链路 1 ns、256 GB&#x2F;s；D2D 链路 20 ns、256 GB&#x2F;s；每颗 HBM 裸片 100 ns、256 GB&#x2F;s、8 GB；每个核心有一个张量核心、一个向量单元和 16 MB SRAM，基准算力 16 TFLOPs（BF16）；全部工作在 1 GHz。</p>
+<p><strong>故障。</strong> 故障有两个来源：制造缺陷（光刻误差、颗粒污染、晶格缺陷）和运行时退化（电迁移、热载流子注入）。论文引用的数据是 NVIDIA H100 和 Cerebras WSE-3 的缺陷密度都约为每平方毫米 0.001 个。应对也有两种办法：一是像 Cerebras 那样准备备用核心和互连，代价是硬件开销；二是像 TPUv4 那样在通信路径上重路由，几乎不增加制造成本。BusyBarn 采用后者。</p>
+<h2 id="2-动机"><a href="#2-动机" class="headerlink" title="2. 动机"></a>2. 动机</h2><p><img data-src="/images/ISCA2026-BusyBarn/fig-01.png" alt="图 1：晶圆级 LLM 部署面临的挑战"></p>
+<p>图 1：上半部分，层到裸片的映射在解码时引入从最后一层回到第一层的长距离跨裸片通信；下半部分，算子到核心的映射可能造成计算不均衡和通信过重，故障（红叉）还会使核心不可达。</p>
+<p><strong>层到裸片：解码把流水线首尾连成了环。</strong> 常用的裸片间映射是 Tangram 的 ZigZag，按蛇形顺序把 Transformer 块依次分给各裸片组。传统 DNN 的数据流是一条直线，蛇形布局与它吻合。自回归解码却要等上一次的输出作为本次输入，最后一层的结果每次都要回到第一层；ZigZag 下这条路径接近网络直径，在解码阶段带来可观的开销和拥塞。</p>
+<p><strong>算子到核心：只看跳数不够。</strong> Gemini、WSC-LLM 等工作只以核心间的跳数作为裸片内映射的目标。图 6 是一个注意力块映射到 2×2 核心的例子：不考虑数据依赖时，Q 和 K 被放在同一个核心的张量核心上，K 只能等 Q 算完；Softmax 放在 Core 0，引入来自 Core 2 的冗余通信；K 和 Kᵀ 分处对角的两个核心。把 K 和 Kᵀ 都放到 Core 1 之后，Q 与 K 可以并行计算，通信也能与计算重叠。</p>
+<p><img data-src="/images/ISCA2026-BusyBarn/fig-06.png" alt="图 6：注意力算子映射示例"></p>
+<p>图 6：(a) 注意力计算图；(b)(c) 不考虑数据依赖的随机映射及其时间线，出现计算阻塞、冗余通信和长距离通信；(d)(e) 优化后的映射及其时间线，Q 与 K 并行计算，通信与计算重叠。</p>
+<p><strong>通信：流量是局部多播，网格也不对称。</strong> 混合并行下主导通信的不是全局集合通信，而是限定在某个区域内的集合通信和多播。网格中角、边、内部节点的度数不同，片上与片外带宽也不同，集合通信的对称性被打破，故障又让情况更糟。现有的网格集合通信算法主要优化 AllReduce：TTO 靠移除部分节点强行构造树，TidalMesh 专为理想二维网格设计，遇到故障都难以维持性能；MultiTree 能在任意拓扑上运行，但不感知全局的链路竞争。图 7 用 4×4 网格上的两个并发多播说明现有路由的问题：</p>
+<ul>
+<li><strong>XY 路由</strong>：先走 x 再走 y，两个任务在 (9, 10)、(10, 11)、(11, 7) 上共用链路，产生竞争；</li>
+<li><strong>绕行</strong>：任务 2 避开 (9, 10)、(10, 11)，任务 1 在节点 10 经 (10, 6)、(6, 7) 绕开 (11, 7)，负载均衡了，但路径变长；</li>
+<li><strong>多路径</strong>：同一多播的不同目的节点走不同路径，适合目的节点少的情况；目的节点一多，源节点的端口会先饱和。</li>
+</ul>
+<p>图 7(d) 是作者想要的结果：全部走最短路径，同时链路负载均衡。</p>
+<p><img data-src="/images/ISCA2026-BusyBarn/fig-07.png" alt="图 7：4×4 网格上的两个多播任务"></p>
+<p>图 7：任务 1 从节点 8 发往 7 和 14，任务 2 从节点 9 发往 3 和 11。(a) XY 路由，橙色 L 形区域为竞争热点；(b) 绕行，9 → 11 走了非最短路径；(c) 多路径，8 → 14 与 8 → 7 各走一条路径；(d) 用最短路径同时做到负载均衡的方案。</p>
+<h2 id="3-设计"><a href="#3-设计" class="headerlink" title="3. 设计"></a>3. 设计</h2><h3 id="3-1-LR-表示法与框架"><a href="#3-1-LR-表示法与框架" class="headerlink" title="3.1 LR 表示法与框架"></a>3.1 LR 表示法与框架</h3><p>BusyBarn 用 <strong>位置关系（Location Relationship，LR）表示法</strong> 描述数据流：每个数据切片放在哪里、由谁产生、被谁消费。依赖写明之后，通信事件可以自动导出。以 TP&#x3D;2 的 FFN 为例（论文图 3），LN 的输出被两台设备上的 Conv1d 使用，就产生两个 Comm 事件；两台设备各自算出的部分和，再按下一个 LN 需要的数据布局产生 Comm 和 Reduce 事件。数据标注因此与模型结构、互连拓扑解耦，同一套表示可以描述 TP、SP&#x2F;CP、PP 以及非均匀的切分。</p>
+<p><img data-src="/images/ISCA2026-BusyBarn/fig-04.png" alt="图 4：BusyBarn 框架"></p>
+<p>图 4：输入为硬件配置、模型参数和框架设置；拓扑剖析之后，事件合成器依次做表示法构建、分层映射和通信调度，并由 SA 迭代器在混合损失上反复优化；事件驱动后端输出时延报告、链路调度和指令。</p>
+<p>流程如图 4：拓扑剖析求出所有节点对之间的最短路径；事件合成器依次构建计算事件、做分层映射、为导出的通信事件分配链路，三步在一个轻量的多目标损失上反复迭代，直到用完时间预算；最后由事件驱动后端按“设备空闲且依赖满足就派发”（ASAP）的规则执行，计算与通信的重叠由依赖检查自然得到。</p>
+<h3 id="3-2-分层映射"><a href="#3-2-分层映射" class="headerlink" title="3.2 分层映射"></a>3.2 分层映射</h3><p>把数千个算子映射到数百个核心上是 NP 难问题。BusyBarn 先把裸片分组：<strong>组间做流水线并行，组内做 SP、CP、TP 混合并行</strong>。依据是 TP 和 CP 的通信占比高于 PP：重流量被限制在组内，组间只剩流水线阶段之间的激活传递，搜索空间也随之分解为两层。</p>
+<p><strong>裸片间：哈密顿环路。</strong> 既然解码让流水线首尾相连，就把各裸片组排成一个环，让相邻阶段（包括最后一组和第一组）尽量靠近（图 5）。拓扑约束、故障以及层数与裸片数不匹配，都可能使完美的哈密顿环路不存在，所以作者用模拟退火搜索哈密顿和近哈密顿映射：每个裸片组是环上的一个节点，每一步交换两个节点的位置，目标是环上相邻节点间的距离之和，按拓扑约束和单链路带宽加权。</p>
+<p><img data-src="/images/ISCA2026-BusyBarn/fig-05.png" alt="图 5：ZigZag 与哈密顿环路映射"></p>
+<p>图 5：(a)(b) 每个裸片为一组，(c)(d) 多个裸片为一组；F、L 分别为第一个和最后一个流水线阶段，实心箭头是组间的流水线通信，红色虚线是 ZigZag 中最后一组回到第一组的长距离通信。</p>
+<p><strong>裸片内：混合损失的模拟退火。</strong> 第二个模拟退火沿用 Gemini 的三种移动：交换一对算子、重新分配算子、重新分配 HBM 数据。区别在损失函数，它由四项组成：</p>
+<ol>
+<li>所有通信事件的距离之和（结合拓扑剖析得到的时延和通信量）；</li>
+<li>最大链路负载，即单条链路承载的通信事件数的最大值；</li>
+<li>最大张量负载，即单个张量核心上张量运算数的最大值；</li>
+<li>最大向量负载，即单个向量单元上向量运算数的最大值。</li>
+</ol>
+<p>后三项都取最大值，惩罚的是最忙的那个部件。这些量只需在映射之后遍历一遍事件就能算出，是线性时间，不必调用周期级仿真，同样的时间预算内可以多做很多轮迭代。</p>
+<h3 id="3-3-BALD：负载与距离感知的链路分配"><a href="#3-3-BALD：负载与距离感知的链路分配" class="headerlink" title="3.3 BALD：负载与距离感知的链路分配"></a>3.3 BALD：负载与距离感知的链路分配</h3><p>BALD（Balanced Allocation with Load and Distance awareness）的输入是一组通信任务，每个任务由一个源节点和一个目的节点集合组成，点对点通信就是只有一个目的节点的多播。算法分三步。</p>
+<ol>
+<li><strong>路径剖析。</strong> 以每个节点为源各跑一次 Dijkstra，得到全对最短距离表 S，非对称的节点度数和异构的边权都能自然处理。网格中两点之间常有多条最短路径，算法同时统计条数，把只有唯一最短路径的节点对及其路径记入表 U。</li>
+<li><strong>路径调度。</strong> 每个多播任务从源节点开始逐跳生长成一棵树。每一步遍历该任务当前所有的分支节点及其可用邻居，按 <code>priority = α × branch_cost + β × link_load + γ × neighbor_distance</code> 选出值最小的一跳。其中 <code>branch_cost</code> 是该分支最早能承接新任务的时间，<code>link_load</code> 是这条链路当前的占用，<code>neighbor_distance</code> 是邻居到最近目的节点的距离（来自剖析表）。到达的目的节点从待送集合中删去，然后更新分支代价和链路负载，轮到下一个任务。集合通信实验中，第一轮取 α &#x3D; 100、β &#x3D; 1、γ &#x3D; 100，优先走最短路径；之后各轮取 α &#x3D; 1、β &#x3D; 100、γ &#x3D; 1，优先均衡链路负载。</li>
+<li><strong>启发式回溯。</strong> 贪心的结果依赖任务的处理顺序和平局时的随机选择。回溯每次找出负载最大的链路，从使用它的任务中抽取 m 个：以概率 ρ 从不在禁止列表中的过载任务里抽，否则从候选列表里抽。然后在当前分配上对这些任务重新做路径调度。如果过载链路的总负载下降，就保留结果，并把这些任务加入禁忌候选列表（作者观察到，一次重分配有效的任务往往之后还值得再调）；否则恢复备份，把它们加入禁忌禁止列表。重复 I 次，或直到不再改善。</li>
+</ol>
+<p><strong>实现与容错。</strong> 调度结果像 TPUv4 那样写成路由器的查找表（LUT）：主机在每次推理任务前加载，执行中可按需更新，数据包按表转发到下一跳。BALD 只在各分支节点的可用链路上做 BFS&#x2F;DFS 式的搜索，不依赖拓扑形状，因此只要存活的图仍然连通，任意节点或链路故障都能绕开；LUT 可重配置，制造缺陷和运行时故障都用这一套办法处理。</p>
+<h2 id="4-实验结果"><a href="#4-实验结果" class="headerlink" title="4. 实验结果"></a>4. 实验结果</h2><p><strong>方法。</strong> 作者用 1 万多行 Python 写了事件驱动仿真器，链路按 α-β 模型计时。为了校准，他们在 2×2 颗 TPUv5e 上用 <code>vllm-tpu v0.13</code>、TP&#x3D;4 运行 Qwen2.5-7B 的预填充（批大小 1、序列长度 512）：实测 17.22 ms，仿真 16.6 ms，偏差 3.6%。通信基线是 XY-YX-FT，即在 XY-YX 路由上增加回溯规则以覆盖更多故障情形；映射基线是 Gemini。</p>
+<h3 id="4-1-集合通信"><a href="#4-1-集合通信" class="headerlink" title="4.1 集合通信"></a>4.1 集合通信</h3><p><img data-src="/images/ISCA2026-BusyBarn/fig-08.png" alt="图 8：5×5 网格上的集合通信有效带宽"></p>
+<p>图 8：有效带宽随消息大小的变化，(a) All-Gather，(b) All-to-All；LF 表示链路 (12, 13) 故障，红色虚线为理论峰值带宽。</p>
+<p>在 5×5 网格上，链路带宽 256 GB&#x2F;s，消息大小从 1 KB 扫到 16 GB（图 8）：</p>
+<ul>
+<li><strong>All-Gather</strong>：BALD 的峰值有效带宽为 533.3 GB&#x2F;s，与 TACOS 相同，是 MultiTree 的 1.25×、XY 的 1.5×、分层 Ring 的近 2×。</li>
+<li><strong>All-to-All</strong>：MultiTree 为 AllReduce 定制，TACOS 也不是为 All-to-All 设计的。BALD 达到 213.3 GB&#x2F;s，无故障时是 XY 收敛带宽的 2.4×，链路故障下仍保持 1.84–2.25×。</li>
+</ul>
+<p>在 6×6 网格上，作者穷举了（按网格对称性）所有不等价的单节点故障和单链路故障，再加上几类双节点、双链路故障，共七组。相对 XY，BALD 的 All-Gather 加速 1–1.94×，All-to-All 加速 1.56–2.55×。</p>
+<h3 id="4-2-映射"><a href="#4-2-映射" class="headerlink" title="4.2 映射"></a>4.2 映射</h3><p>把 OPT-30B 的一个 Transformer 块映射到不同配置上，与 Gemini 对比：</p>
+<table>
+<thead>
+<tr>
+<th>变化的维度</th>
+<th>设置</th>
+<th>BusyBarn 相对 Gemini</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>裸片组形状</td>
+<td>1×1 到 3×3 共 8 种</td>
+<td>1.25–1.75×</td>
+</tr>
+<tr>
+<td>核心阵列形状</td>
+<td>单裸片，5×5 到 10×10 共 8 种</td>
+<td>1.18–1.80×</td>
+</tr>
+<tr>
+<td>核心算力</td>
+<td>单裸片 4×4，8 &#x2F; 16 &#x2F; 32 TFLOPs</td>
+<td>无故障 1.19–1.31×，1 个故障核心 1.24–1.30×</td>
+</tr>
+<tr>
+<td>缺陷率</td>
+<td>单裸片 20×20，10% &#x2F; 15% &#x2F; 20%，簇状或随机</td>
+<td>1.24–1.53×</td>
+</tr>
+</tbody></table>
+<p>时间分解显示，Gemini 的纯通信时间更短，因为它激进地压低跳数；但少数单元负载过重，计算时间长得多。裸片组变大并不总是划算：3×3 裸片组性能最好，但以 2.25× 的裸片成本只换来 21% 的时延下降。收敛实验在 2×2 网格上用 Qwen2.5-7B，即使只把 FFN 按并行度 16 切分，搜索空间也有 (4!)¹⁶ ≈ 1.21 × 10²²；以一百万次随机采样的最好结果为参考，BusyBarn 迭代 1,000 次后距参考值 12.4%。</p>
+<h3 id="4-3-端到端"><a href="#4-3-端到端" class="headerlink" title="4.3 端到端"></a>4.3 端到端</h3><p><img data-src="/images/ISCA2026-BusyBarn/fig-12.png" alt="图 12：六个模型的端到端加速比"></p>
+<p>图 12：六个模型在三种硬件、三种序列长度下相对基线的端到端加速比，实心柱为预填充，斜线柱为解码。</p>
+<p>评估了六个模型：GPT-NeoX-20B、OPT-30B 使用多头注意力，Qwen3-32B、Llama-3-70B、Qwen3-MoE-30B、Qwen2-MoE-57B 使用 RMSNorm 和分组查询注意力。硬件有三种裸片拓扑：类似 Dojo 的 5×5（HW1）、类似 Cerebras 的 7×12（HW2）、作者自行设计的 8×8（HW3）。序列长度取 512、2048、8192，预填充和解码分别测试。基线为 Tangram 的 ZigZag 裸片间映射、Gemini 的裸片内映射和 XY-YX-FT 路由。</p>
+<table>
+<thead>
+<tr>
+<th>硬件</th>
+<th>加速比范围</th>
+<th>几何平均</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HW1（5×5）</td>
+<td>1.17–1.84×</td>
+<td>1.40×</td>
+</tr>
+<tr>
+<td>HW2（7×12）</td>
+<td>1.08–2.14×</td>
+<td>1.35×</td>
+</tr>
+<tr>
+<td>HW3（8×8）</td>
+<td>1.17–1.88×</td>
+<td>1.45×</td>
+</tr>
+</tbody></table>
+<p>所有模型和序列长度的总体几何平均为 1.40×。</p>
+<h3 id="4-4-消融与运行时间"><a href="#4-4-消融与运行时间" class="headerlink" title="4.4 消融与运行时间"></a>4.4 消融与运行时间</h3><p>消融实验在 WSC-LLM 的类 Dojo 平台上进行：6×8 裸片，每颗裸片 16×16 个核心，计算裸片每条边有 1.5 TB&#x2F;s 的 D2D 带宽；负载为 Qwen2.5-32B，序列长度 4096。除了映射（Gemini 或 BusyBarn，记为 G &#x2F; B）与路由（XY 或 BALD）的四种组合，还对比了两种执行方式：<strong>数据流</strong> 执行中，某个计算瓦片一产出部分和就可以开始 reduce-scatter；<strong>块同步</strong> 执行中，有依赖的计算和通信严格串行。</p>
+<p><img data-src="/images/ISCA2026-BusyBarn/fig-14.png" alt="图 14：BusyBarn 的消融实验"></p>
+<p>图 14：纵轴为归一化时延，柱内百分比自下而上为纯计算、重叠、纯通信时间的占比，箭头上的倍数为相对同一执行方式下 G+XY 的加速比。</p>
+<table>
+<thead>
+<tr>
+<th>执行方式</th>
+<th>指标</th>
+<th>G+XY</th>
+<th>B+XY</th>
+<th>G+BALD</th>
+<th>B+BALD</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据流</td>
+<td>相对 G+XY 的加速比</td>
+<td>1×</td>
+<td>1.23×</td>
+<td>1.05×</td>
+<td>1.40×</td>
+</tr>
+<tr>
+<td>数据流</td>
+<td>纯通信占比</td>
+<td>3%</td>
+<td>4%</td>
+<td>3%</td>
+<td>4%</td>
+</tr>
+<tr>
+<td>块同步</td>
+<td>相对 G+XY 的加速比</td>
+<td>1×</td>
+<td>1.12×</td>
+<td>1.08×</td>
+<td>1.21×</td>
+</tr>
+<tr>
+<td>块同步</td>
+<td>纯通信占比</td>
+<td>21%</td>
+<td>26%</td>
+<td>15%</td>
+<td>20%</td>
+</tr>
+</tbody></table>
+<p>作者的解读：数据流下纯通信只占 3%–4%，但推理由计算与通信交织的 DAG 决定，缩短关键路径上的通信能让下游计算更早开始，所以在强映射之上继续优化通信仍然有效。</p>
+<p>运行时间方面，消融实验在一个 Intel Xeon Gold 6348H 核心上共耗时 1225.3 s，其中映射占 79.0%，后端仿真占 14.3%，路径剖析占 3.1%，BALD 路由占 1.2%（论文图 15）。</p>
+<h2 id="5-总结与思考"><a href="#5-总结与思考" class="headerlink" title="5. 总结与思考"></a>5. 总结与思考</h2><p><strong>1. 在网格上放置流水线，就是把一个环嵌进网格。</strong> 在单层交换机网络里任意两卡的距离相同，流水线阶段放在哪里关系不大；在网格上，这是一个图嵌入问题。自回归解码给流水线加了一条从最后一级回到第一级的边，链变成了环：ZigZag 是一条哈密顿路径，首尾可能相隔整个网络直径，哈密顿环路则让环上每条边都很短。论文没有展开的一点是（我的补充）：网格图是二部图，m×n 网格（m、n ≥ 2）只在 m×n 为偶数时才有哈密顿环路。奇数个裸片时，环上至少有一对相邻阶段相距不少于 2 跳。图 5(b) 的 5×5 正是如此：右下角的裸片只能“进去再退出来”，它与下一个阶段相距 2 跳。HW1 也是 5×5，这是需要搜索“近哈密顿”映射的原因之一。</p>
+<p><strong>2. 映射的收益主要来自均衡计算，而不是缩短通信。</strong> 按图 14 的百分比换算（我的计算），数据流下从 G+XY 到 B+XY，纯计算时间从 0.52 降到约 0.33（0.81 × 41%），重叠时间几乎不变（0.44 对约 0.45），纯通信始终约 0.03：省下的时间几乎全在纯计算段，来自把挤在少数核心上的算子摊开。这与 4.2 节“Gemini 纯通信更短、计算更长”一致，也解释了损失函数为什么有三项取最大值。图 14 的倍数还显示，两种执行方式下都是映射的贡献更大（数据流 1.23× 对 1.05×，块同步 1.12× 对 1.08×），与正文“BALD 比单纯改进映射降低更多”的说法相反；数据流下 BALD 叠加在 BusyBarn 映射上的增益（1.40 &#x2F; 1.23 ≈ 1.14×）也大于叠加在 Gemini 映射上的增益（1.05×），不支持正文“强映射会压缩通信调度空间”的说法。我的猜测是，映射去掉计算瓶颈之后，通信才更多地落在关键路径上。</p>
+<p><strong>3. 推理流量是静态的，路由可以离线求解，容错因此不需要专门的规则。</strong> 映射一旦确定，LR 表示法就导出了每个通信事件的源、目的和数据量，路由从在线决策变成离线的多播链路分配问题，结果直接写进 LUT。故障只是换了一张图：BALD 在存活图上照常搜索，不像 XY-YX-FT 那样要为故障情形补充回溯规则。算法本身是“贪心建树，再拆掉最热链路上的任务重新布线”，思路接近 VLSI&#x2F;FPGA 布线中的 rip-up and reroute（我的类比）。代价在运行时故障上：按图 15 的比例换算，消融配置下重新做路径剖析和 BALD 路由约 50 s，重新映射约 16 min（单核）。论文说 LUT 可在执行中更新，但没有评估运行时故障发生后的切换过程。</p>
+<p><strong>4. 重路由能保住连通和均衡，但保不住失去的容量。</strong> 图 8b 中链路 (12, 13) 故障后，BALD 的 All-to-All 带宽从 213.3 GB&#x2F;s 降到约 170 GB&#x2F;s（读图），约为原来的 4&#x2F;5。我的推算：若每个节点的消息为 M、发给每个节点 M&#x2F;25，把 5×5 网格按列切成 15 个和 10 个节点两半，单方向跨割的数据为 6M，割上只有 5 条链路，有效带宽的上界就是 5 × 256 &#x2F; 6 ≈ 213.3 GB&#x2F;s，正是图中的峰值；(12, 13) 恰是这 5 条之一，坏掉后上界变为 4 × 256 &#x2F; 6 ≈ 170.7 GB&#x2F;s，BALD 基本贴着它。All-Gather 的 533.3 GB&#x2F;s 同理等于 2 × 256 × 25 &#x2F; 24 GB&#x2F;s，即角节点只有 2 条链路、却要收下其余 24 个节点数据时的上界，这就是论文所说“不规则节点度数”的具体后果。所以在这些例子里路由已接近拓扑允许的上界，故障造成的损失要再减少，只能靠映射让重流量避开被削弱的割。</p>
+<p><strong>5. 执行方式是与映射和路由同量级的杠杆，“纯通信占比”会低估通信的作用。</strong> 图 14 中，同样的 G+XY，块同步的时延约为数据流的 1.2 倍；B+BALD 在块同步下的时延约为 1.0，与 G+XY 在数据流下相当。也就是说，在块同步执行下，BusyBarn 的全部优化只是把时延拉回到基线在数据流下的水平。端到端实验中基线和 BusyBarn 都跑在同一个 ASAP 数据流后端上，比较是公平的；但真实硬件要支持“瓦片一产出部分和就发起 reduce-scatter”这种细粒度触发，论文没有讨论相应的硬件机制。另外，这里的分类是全系统口径：只要有一个计算单元在算、有一条链路在传，就记作重叠。单个核心等数据的空转都藏在“重叠”里，所以纯通信只占 3% 并不意味着通信无关紧要。</p>
+<p><strong>6. 评估的边界。</strong> 所有结果都来自仿真器，它的校准只在 2×2 TPUv5e、TP&#x3D;4 的一个预填充负载上做过，没有覆盖网格、晶圆或故障。通用配置中片上链路和 D2D 链路的带宽相同（都是 256 GB&#x2F;s），只有时延不同（1 ns 对 20 ns），引言强调的跨层带宽异构在多数实验中体现得不多。故障规模也有限：通信实验最多两个故障节点或两条故障链路，映射实验是一个故障核心、一条故障 D2D 链路，或单颗裸片上最高 20% 的缺陷率。端到端的收益随序列变长而缩小（读图 12）：seq&#x3D;512 时最高 2.14×，seq&#x3D;8192 时都在 1.5× 左右或以下；在 HW1、HW2 上 seq&#x3D;512 时，每个模型都是预填充的加速比高于解码。为解码设计的哈密顿环路单独贡献多少，论文没有拆开。</p>
+<p><strong>与本站其他晶圆级文章的关系。</strong> Cerebras 用备用核心和链路在硬件上吸收缺陷（<a href="/2026/12/03/Cerebras-WSE/">Cerebras WSE 系列</a>），BusyBarn 则把缺陷交给软件：映射避开坏核，路由绕开坏链路。<a href="/2026/06/18/ISCA2025-CrammingaDataCenter/">Titan</a> 关心晶圆级系统的计算资源、封装和机柜如何配置，<a href="/2026/07/13/ASPLOS2026-Ouroboros/">Ouroboros</a> 把权重、激活值和 KV Cache 全部放进晶圆级 SRAM 就地计算；BusyBarn 回答的是硬件定型（而且带着缺陷）之后，一个模型怎么摆放、流量怎么走。</p>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li>Junwei Cui, Le Qin, Weilin Cai, Jiayi Huang. <strong>Mapping and Communication Optimizations with Fault Tolerance for Wafer-Scale LLM Inference.</strong> ISCA 2026, pp. 951–968. <a target="_blank" rel="noopener" href="https://doi.org/10.1109/ISCA66397.2026.00076">DOI: 10.1109&#x2F;ISCA66397.2026.00076</a></li>
+<li>BusyBarn 代码与实验脚本：<a target="_blank" rel="noopener" href="https://github.com/redbird-arch/isca2026-busybarn-artifact">redbird-arch&#x2F;isca2026-busybarn-artifact</a>，归档于 <a target="_blank" rel="noopener" href="https://doi.org/10.5281/zenodo.19686855">Zenodo</a></li>
+<li>J. Cai et al. <strong>Gemini: Mapping and Architecture Co-exploration for Large-scale DNN Chiplet Accelerators.</strong> HPCA 2024.</li>
+<li>M. Gao et al. <strong>TANGRAM: Optimized Coarse-Grained Dataflow for Scalable NN Accelerators.</strong> ASPLOS 2019.</li>
+<li>Z. Xu et al. <strong>WSC-LLM: Efficient LLM Service and Architecture Co-exploration for Wafer-scale Chips.</strong> ISCA 2025. <a target="_blank" rel="noopener" href="https://doi.org/10.1145/3695053.3731101">DOI: 10.1145&#x2F;3695053.3731101</a></li>
+<li>D. Lim, J. Kim. <strong>TidalMesh: Topology-Driven AllReduce Collective Communication for Mesh Topology.</strong> HPCA 2025.</li>
+<li>W. Won et al. <strong>TACOS: Topology-Aware Collective Algorithm Synthesizer for Distributed Machine Learning.</strong> MICRO 2024.</li>
+<li>Y. Zu et al. <strong>Resiliency at Scale: Managing Google’s TPUv4 Machine Learning Supercomputer.</strong> NSDI 2024. <a target="_blank" rel="noopener" href="https://www.usenix.org/conference/nsdi24/presentation/zu">USENIX</a></li>
+<li>本站笔记：<a href="/2026/12/03/Cerebras-WSE/">Cerebras WSE 系列</a>、<a href="/2026/06/18/ISCA2025-CrammingaDataCenter/">Titan</a>、<a href="/2026/07/13/ASPLOS2026-Ouroboros/">Ouroboros</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="followme">
+  <span>欢迎关注我的其它发布渠道</span>
+
+  <div class="social-list">
+
+      <div class="social-item">
+          <a target="_blank" class="social-link" href="/atom.xml">
+            <span class="icon">
+              <i class="fa fa-rss"></i>
+            </span>
+
+            <span class="label">RSS</span>
+          </a>
+      </div>
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/" rel="tag"># 论文阅读</a>
+              <a href="/tags/ISCA-2026/" rel="tag"># ISCA 2026</a>
+              <a href="/tags/BusyBarn/" rel="tag"># BusyBarn</a>
+              <a href="/tags/%E6%99%B6%E5%9C%86%E7%BA%A7%E8%AE%A1%E7%AE%97/" rel="tag"># 晶圆级计算</a>
+              <a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86/" rel="tag"># 大模型推理</a>
+              <a href="/tags/%E7%AE%97%E5%AD%90%E6%98%A0%E5%B0%84/" rel="tag"># 算子映射</a>
+              <a href="/tags/%E5%AE%B9%E9%94%99%E8%B7%AF%E7%94%B1/" rel="tag"># 容错路由</a>
+              <a href="/tags/%E9%9B%86%E5%90%88%E9%80%9A%E4%BF%A1/" rel="tag"># 集合通信</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/04/%E5%A4%9A%E8%BD%A8%E4%B8%8E%E5%A4%9A%E5%B9%B3%E9%9D%A2%E8%83%96%E6%A0%91/" rel="prev" title="传统胖树、多轨胖树与多平面胖树">
+                  <i class="fa fa-angle-left"></i> 传统胖树、多轨胖树与多平面胖树
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Zhengzaishuru</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"zhwang1224/zhwang1224.github.io","issue_term":"pathname","theme":"preferred-color-scheme"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+<div class="knowledge-graph knowledge-graph-sidebar" hidden data-data-url="/graph/data.json">
+  <div class="knowledge-graph-header">
+    <h3 class="sidebar-graph-title"></h3>
+  </div>
+  <div class="knowledge-graph-outer knowledge-graph-outer-sidebar">
+    <div class="graph-container" data-mode="local" data-depth="1" role="img"></div>
+    <button type="button" class="graph-global-btn" aria-label="Open global graph">
+      <svg viewBox="0 0 55 55" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+          s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+          c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+          C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+          c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+          v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+          s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+          C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<div class="graph-global-overlay" hidden>
+  <div class="graph-global-panel" role="dialog" aria-modal="true" aria-labelledby="graph-global-title">
+    <div class="graph-global-toolbar">
+      <h2 id="graph-global-title" class="graph-global-title"></h2>
+      <label class="graph-search">
+        <span class="sr-only"></span>
+        <input type="search" class="graph-search-input" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-tags" checked> <span data-i18n="tags"></span></label>
+      <label class="graph-toggle"><input type="checkbox" class="graph-toggle-cats" checked> <span data-i18n="cats"></span></label>
+      <button type="button" class="graph-global-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="graph-container graph-container-global" data-mode="global" data-depth="-1" data-data-url="/graph/data.json" role="img"></div>
+    <div class="graph-zoom-btns">
+      <button type="button" class="graph-zoom-in" aria-label="+">+</button>
+      <button type="button" class="graph-zoom-out" aria-label="-">-</button>
+    </div>
+  </div>
+</div>
+<script src="/js/graph-view.js" defer></script>
+<img src="https://mapmyvisitors.com/map.png?d=0z6rM8EvlBeylymKmr4PTVB4GhLbl_qNPKISkqFFJGg&amp;cl=ffffff" width="1" height="1" alt="" decoding="async" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);border:0;pointer-events:none">
+
+</body>
+</html>
