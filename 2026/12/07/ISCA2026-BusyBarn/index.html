@@ -204,7 +204,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">116</span>
+          <span class="site-state-item-count">117</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -215,7 +215,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">449</span>
+        <span class="site-state-item-count">454</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -244,6 +244,13 @@
   </div>
   <ul class="popular-posts">
     <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/12/14/ISCA2026-ConBin/" rel="bookmark">
+        <time class="popular-posts-time">2026-12-14</time>
+        <br>
+      ConBin：按实测性能给晶圆级芯片分档，并让性能分布收敛
+      </a>
+    </li>
+    <li class="popular-posts-item">
       <a class="popular-posts-link" href="/2026/07/13/ASPLOS2026-Ouroboros/" rel="bookmark">
         <time class="popular-posts-time">2026-07-13</time>
         <br>
@@ -269,13 +276,6 @@
         <time class="popular-posts-time">2026-08-31</time>
         <br>
       Hot Chips 2026 Cerebras CS-4：晶圆级引擎的机架级架构
-      </a>
-    </li>
-    <li class="popular-posts-item">
-      <a class="popular-posts-link" href="/2026/09/29/SIGCOMM2026-100KGPUs/" rel="bookmark">
-        <time class="popular-posts-time">2026-09-29</time>
-        <br>
-      连接 10 万+ GPU：Meta 面向大规模 LLM 训练的通信栈
       </a>
     </li>
   </ul>
@@ -345,7 +345,7 @@
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>24 分钟</span>
+      <span>22 分钟</span>
     </span>
 </div>
 
@@ -556,8 +556,6 @@
 <p><strong>3. 推理流量是静态的，路由可以离线求解，容错因此不需要专门的规则。</strong> 映射一旦确定，LR 表示法就导出了每个通信事件的源、目的和数据量，路由从在线决策变成离线的多播链路分配问题，结果直接写进 LUT。故障只是换了一张图：BALD 在存活图上照常搜索，不像 XY-YX-FT 那样要为故障情形补充回溯规则。算法本身是“贪心建树，再拆掉最热链路上的任务重新布线”，思路接近 VLSI&#x2F;FPGA 布线中的 rip-up and reroute（我的类比）。代价在运行时故障上：按图 15 的比例换算，消融配置下重新做路径剖析和 BALD 路由约 50 s，重新映射约 16 min（单核）。论文说 LUT 可在执行中更新，但没有评估运行时故障发生后的切换过程。</p>
 <p><strong>4. 重路由能保住连通和均衡，但保不住失去的容量。</strong> 图 8b 中链路 (12, 13) 故障后，BALD 的 All-to-All 带宽从 213.3 GB&#x2F;s 降到约 170 GB&#x2F;s（读图），约为原来的 4&#x2F;5。我的推算：若每个节点的消息为 M、发给每个节点 M&#x2F;25，把 5×5 网格按列切成 15 个和 10 个节点两半，单方向跨割的数据为 6M，割上只有 5 条链路，有效带宽的上界就是 5 × 256 &#x2F; 6 ≈ 213.3 GB&#x2F;s，正是图中的峰值；(12, 13) 恰是这 5 条之一，坏掉后上界变为 4 × 256 &#x2F; 6 ≈ 170.7 GB&#x2F;s，BALD 基本贴着它。All-Gather 的 533.3 GB&#x2F;s 同理等于 2 × 256 × 25 &#x2F; 24 GB&#x2F;s，即角节点只有 2 条链路、却要收下其余 24 个节点数据时的上界，这就是论文所说“不规则节点度数”的具体后果。所以在这些例子里路由已接近拓扑允许的上界，故障造成的损失要再减少，只能靠映射让重流量避开被削弱的割。</p>
 <p><strong>5. 执行方式是与映射和路由同量级的杠杆，“纯通信占比”会低估通信的作用。</strong> 图 14 中，同样的 G+XY，块同步的时延约为数据流的 1.2 倍；B+BALD 在块同步下的时延约为 1.0，与 G+XY 在数据流下相当。也就是说，在块同步执行下，BusyBarn 的全部优化只是把时延拉回到基线在数据流下的水平。端到端实验中基线和 BusyBarn 都跑在同一个 ASAP 数据流后端上，比较是公平的；但真实硬件要支持“瓦片一产出部分和就发起 reduce-scatter”这种细粒度触发，论文没有讨论相应的硬件机制。另外，这里的分类是全系统口径：只要有一个计算单元在算、有一条链路在传，就记作重叠。单个核心等数据的空转都藏在“重叠”里，所以纯通信只占 3% 并不意味着通信无关紧要。</p>
-<p><strong>6. 评估的边界。</strong> 所有结果都来自仿真器，它的校准只在 2×2 TPUv5e、TP&#x3D;4 的一个预填充负载上做过，没有覆盖网格、晶圆或故障。通用配置中片上链路和 D2D 链路的带宽相同（都是 256 GB&#x2F;s），只有时延不同（1 ns 对 20 ns），引言强调的跨层带宽异构在多数实验中体现得不多。故障规模也有限：通信实验最多两个故障节点或两条故障链路，映射实验是一个故障核心、一条故障 D2D 链路，或单颗裸片上最高 20% 的缺陷率。端到端的收益随序列变长而缩小（读图 12）：seq&#x3D;512 时最高 2.14×，seq&#x3D;8192 时都在 1.5× 左右或以下；在 HW1、HW2 上 seq&#x3D;512 时，每个模型都是预填充的加速比高于解码。为解码设计的哈密顿环路单独贡献多少，论文没有拆开。</p>
-<p><strong>与本站其他晶圆级文章的关系。</strong> Cerebras 用备用核心和链路在硬件上吸收缺陷（<a href="/2026/12/03/Cerebras-WSE/">Cerebras WSE 系列</a>），BusyBarn 则把缺陷交给软件：映射避开坏核，路由绕开坏链路。<a href="/2026/06/18/ISCA2025-CrammingaDataCenter/">Titan</a> 关心晶圆级系统的计算资源、封装和机柜如何配置，<a href="/2026/07/13/ASPLOS2026-Ouroboros/">Ouroboros</a> 把权重、激活值和 KV Cache 全部放进晶圆级 SRAM 就地计算；BusyBarn 回答的是硬件定型（而且带着缺陷）之后，一个模型怎么摆放、流量怎么走。</p>
 <h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
 <li>Junwei Cui, Le Qin, Weilin Cai, Jiayi Huang. <strong>Mapping and Communication Optimizations with Fault Tolerance for Wafer-Scale LLM Inference.</strong> ISCA 2026, pp. 951–968. <a target="_blank" rel="noopener" href="https://doi.org/10.1109/ISCA66397.2026.00076">DOI: 10.1109&#x2F;ISCA66397.2026.00076</a></li>
 <li>BusyBarn 代码与实验脚本：<a target="_blank" rel="noopener" href="https://github.com/redbird-arch/isca2026-busybarn-artifact">redbird-arch&#x2F;isca2026-busybarn-artifact</a>，归档于 <a target="_blank" rel="noopener" href="https://doi.org/10.5281/zenodo.19686855">Zenodo</a></li>
