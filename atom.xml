@@ -11,7 +11,27 @@
   <rights>All rights reserved 2026, Zhengzaishuru</rights>
   <subtitle>关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</subtitle>
   <title>正在输入</title>
-  <updated>2026-12-14T15:45:00.000Z</updated>
+  <updated>2026-12-22T06:25:22.000Z</updated>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="晶圆级系统" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E6%99%B6%E5%9C%86%E7%BA%A7%E7%B3%BB%E7%BB%9F/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="MICRO 2023" scheme="https://zhwang1224.github.io/tags/MICRO-2023/"/>
+    <category term="Si-Kintsugi" scheme="https://zhwang1224.github.io/tags/Si-Kintsugi/"/>
+    <category term="晶圆级计算" scheme="https://zhwang1224.github.io/tags/%E6%99%B6%E5%9C%86%E7%BA%A7%E8%AE%A1%E7%AE%97/"/>
+    <category term="容错" scheme="https://zhwang1224.github.io/tags/%E5%AE%B9%E9%94%99/"/>
+    <category term="任务映射" scheme="https://zhwang1224.github.io/tags/%E4%BB%BB%E5%8A%A1%E6%98%A0%E5%B0%84/"/>
+    <category term="数据流" scheme="https://zhwang1224.github.io/tags/%E6%95%B0%E6%8D%AE%E6%B5%81/"/>
+    <id>https://zhwang1224.github.io/2026/12/22/MICRO2023-Si-Kintsugi/</id>
+    <link href="https://zhwang1224.github.io/2026/12/22/MICRO2023-Si-Kintsugi/"/>
+    <published>2026-12-22T06:25:22.000Z</published>
+    <summary>MICRO 2023 论文 Si-Kintsugi 阅读笔记。编译器按每片芯片的可用核和链路计算通信跳数，逐块映射 DNN，再根据分块位置生成广播和归约路径。相对层流水线调度，仿真中平均加速 1.34×。</summary>
+    <title>Si-Kintsugi：按芯片缺陷分布重排计算与通信</title>
+    <updated>2026-12-22T06:25:22.000Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Zhengzaishuru</name>
@@ -407,26 +427,5 @@
     <summary>ICPP 2012 论文 OFAR 阅读笔记。此前的 Dragonfly 路由只考虑全局链路饱和，并且靠 VC 递增顺序避免死锁，路径在注入时就定死。论文指出 Valiant 路由下中间组的本地链路同样会饱和，把吞吐限制在 1/h。OFAR 用带 bubble 流控的 Hamiltonian 逃逸环避免死锁，让每一跳都能按本地 credit 做本地或全局绕行：最坏流量下吞吐从 0.166 提高到 0.36，突发流量的消化时间平均为 PB 的 0.695。</summary>
     <title>OFAR：把路由自由度从死锁避免中解耦的在途自适应路由</title>
     <updated>2026-12-02T14:40:00.000Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
-    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="ISCA 2009" scheme="https://zhwang1224.github.io/tags/ISCA-2009/"/>
-    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
-    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
-    <category term="非最短路径路由" scheme="https://zhwang1224.github.io/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/"/>
-    <category term="拥塞感知" scheme="https://zhwang1224.github.io/tags/%E6%8B%A5%E5%A1%9E%E6%84%9F%E7%9F%A5/"/>
-    <category term="UGAL" scheme="https://zhwang1224.github.io/tags/UGAL/"/>
-    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
-    <id>https://zhwang1224.github.io/2026/12/02/ISCA2009-IndirectAdaptiveRouting/</id>
-    <link href="https://zhwang1224.github.io/2026/12/02/ISCA2009-IndirectAdaptiveRouting/"/>
-    <published>2026-12-02T14:35:00.000Z</published>
-    <summary>ISCA 2009 论文阅读笔记。UGAL 用源路由器的本地队列推断全局链路的拥塞，但 Dragonfly 的背压很软，要先牺牲一批包把中间的深队列填满，源路由器才能感知到拥塞。论文提出间接自适应路由，用源路由器上看不到的信息做决策，比较了 CRT、PAR、PB、RES 四种方法：PB 稳态时延最低且存储开销不到 1%，PAR 对流量突变响应最快。</summary>
-    <title>Indirect Adaptive Routing：Dragonfly 上的 CRT、PAR、PB 与 RES</title>
-    <updated>2026-12-02T14:35:00.000Z</updated>
   </entry>
 </feed>
