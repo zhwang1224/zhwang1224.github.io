@@ -11,7 +11,26 @@
   <rights>All rights reserved 2026, Zhengzaishuru</rights>
   <subtitle>关注高性能互连网络、片上网络与 AI 基础设施的论文阅读与研究笔记。</subtitle>
   <title>正在输入</title>
-  <updated>2026-12-22T06:25:22.000Z</updated>
+  <updated>2026-12-22T14:22:54.000Z</updated>
+  <entry>
+    <author>
+      <name>Zhengzaishuru</name>
+    </author>
+    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
+    <category term="晶圆级系统" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E6%99%B6%E5%9C%86%E7%BA%A7%E7%B3%BB%E7%BB%9F/"/>
+    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
+    <category term="HPCA 2026" scheme="https://zhwang1224.github.io/tags/HPCA-2026/"/>
+    <category term="WATOS" scheme="https://zhwang1224.github.io/tags/WATOS/"/>
+    <category term="大模型训练" scheme="https://zhwang1224.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83/"/>
+    <category term="流水线并行" scheme="https://zhwang1224.github.io/tags/%E6%B5%81%E6%B0%B4%E7%BA%BF%E5%B9%B6%E8%A1%8C/"/>
+    <category term="激活重计算" scheme="https://zhwang1224.github.io/tags/%E6%BF%80%E6%B4%BB%E9%87%8D%E8%AE%A1%E7%AE%97/"/>
+    <id>https://zhwang1224.github.io/2026/12/22/HPCA2026-WATOS/</id>
+    <link href="https://zhwang1224.github.io/2026/12/22/HPCA2026-WATOS/"/>
+    <published>2026-12-22T14:22:54.000Z</published>
+    <summary>HPCA 2026 论文 WATOS 阅读笔记。分析流水线并行中的激活存储不均衡问题，以及全局重计算调度和跨裸片检查点放置对晶圆级架构设计的影响。</summary>
+    <title>WATOS：大模型训练策略与晶圆级芯片架构的协同探索</title>
+    <updated>2026-12-22T14:22:54.000Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Zhengzaishuru</name>
@@ -406,26 +425,5 @@
     <summary>ICPP 2013 论文 Efficient Routing Mechanisms for Dragonfly Networks 阅读笔记。Dragonfly 要同时支持全局和本地绕行，按 VC 递增顺序避免死锁需要本地 6 个 VC；OFAR 的逃逸环容量小、不支持 wormhole。论文提出两种只用 3/2 个 VC 的方案：RLM 用 parity-sign 规则限制组内两跳路径，从构造上消除环路；OLM 允许环路依赖出现，但保证每个包始终留有一条 VC 递增的逃逸路径。两者的突发消化时间约为 PB 的 36%–43%。</summary>
     <title>RLM 与 OLM：不增加 VC 的 Dragonfly 本地绕行</title>
     <updated>2026-12-02T14:45:00.000Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Zhengzaishuru</name>
-    </author>
-    <category term="计算机体系结构" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/"/>
-    <category term="互连网络" scheme="https://zhwang1224.github.io/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E4%BA%92%E8%BF%9E%E7%BD%91%E7%BB%9C/"/>
-    <category term="论文阅读" scheme="https://zhwang1224.github.io/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"/>
-    <category term="ICPP 2012" scheme="https://zhwang1224.github.io/tags/ICPP-2012/"/>
-    <category term="OFAR" scheme="https://zhwang1224.github.io/tags/OFAR/"/>
-    <category term="Dragonfly" scheme="https://zhwang1224.github.io/tags/Dragonfly/"/>
-    <category term="自适应路由" scheme="https://zhwang1224.github.io/tags/%E8%87%AA%E9%80%82%E5%BA%94%E8%B7%AF%E7%94%B1/"/>
-    <category term="非最短路径路由" scheme="https://zhwang1224.github.io/tags/%E9%9D%9E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E8%B7%AF%E7%94%B1/"/>
-    <category term="死锁避免" scheme="https://zhwang1224.github.io/tags/%E6%AD%BB%E9%94%81%E9%81%BF%E5%85%8D/"/>
-    <category term="高性能计算" scheme="https://zhwang1224.github.io/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/"/>
-    <id>https://zhwang1224.github.io/2026/12/02/ICPP2012-OFAR/</id>
-    <link href="https://zhwang1224.github.io/2026/12/02/ICPP2012-OFAR/"/>
-    <published>2026-12-02T14:40:00.000Z</published>
-    <summary>ICPP 2012 论文 OFAR 阅读笔记。此前的 Dragonfly 路由只考虑全局链路饱和，并且靠 VC 递增顺序避免死锁，路径在注入时就定死。论文指出 Valiant 路由下中间组的本地链路同样会饱和，把吞吐限制在 1/h。OFAR 用带 bubble 流控的 Hamiltonian 逃逸环避免死锁，让每一跳都能按本地 credit 做本地或全局绕行：最坏流量下吞吐从 0.166 提高到 0.36，突发流量的消化时间平均为 PB 的 0.695。</summary>
-    <title>OFAR：把路由自由度从死锁避免中解耦的在途自适应路由</title>
-    <updated>2026-12-02T14:40:00.000Z</updated>
   </entry>
 </feed>

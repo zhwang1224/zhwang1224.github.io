@@ -1,6 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
+    <title>WATOS：大模型训练策略与晶圆级芯片架构的协同探索</title>
+    <url>/2026/12/22/HPCA2026-WATOS/</url>
+    <content><![CDATA[<p>在基于芯粒的晶圆级系统中，计算裸片与高带宽内存（HBM）共享有限的晶圆面积，内存访问与裸片间通信还受到裸片边缘 I&#x2F;O 资源的约束。大模型训练中的并行划分与激活重计算策略会改变计算量、内存占用和通信量，进而影响上述资源的最优配比。</p>
+<p>WATOS（HPCA 2026）将训练策略与晶圆级架构纳入同一设计空间。其核心是<strong>在整片晶圆的内存容量约束下，联合决定各流水级的激活重计算策略与检查点存储位置</strong>，据此评估不同硬件配置下的训练性能。</p>
+<span id="more"></span>
+
+<h1 id="WATOS：大模型训练策略与晶圆级芯片架构的协同探索"><a href="#WATOS：大模型训练策略与晶圆级芯片架构的协同探索" class="headerlink" title="WATOS：大模型训练策略与晶圆级芯片架构的协同探索"></a>WATOS：大模型训练策略与晶圆级芯片架构的协同探索</h1><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标题</td>
+<td>WATOS: Efficient LLM Training Strategies and Architecture Co-Exploration for Wafer-Scale Chip</td>
+</tr>
+<tr>
+<td>作者</td>
+<td>Huizheng Wang、Zichuan Wang、Hongbin Wang、Jingxiang Hou、Taiquan Wei、Chao Li、Yang Hu、Shouyi Yin</td>
+</tr>
+<tr>
+<td>机构</td>
+<td>清华大学、上海交通大学、上海人工智能实验室</td>
+</tr>
+<tr>
+<td>会议</td>
+<td>HPCA 2026</td>
+</tr>
+<tr>
+<td>原文</td>
+<td><a href="https://doi.org/10.1109/HPCA68181.2026.11408457">IEEE 会议版</a> · <a href="https://arxiv.org/abs/2512.12279">arXiv 全文</a></td>
+</tr>
+</tbody></table>
+<h2 id="1-流水线并行中的内存占用不均衡"><a href="#1-流水线并行中的内存占用不均衡" class="headerlink" title="1. 流水线并行中的内存占用不均衡"></a>1. 流水线并行中的内存占用不均衡</h2><p>在一前向一后向（1F1B）调度下，流水线前级从完成前向计算到收到反向梯度的时间间隔较长，因而需要同时保留更多微批次的中间激活。即使各级的模型参数量相近，激活存储需求也会沿流水线逐级下降。</p>
+<p><img data-src="/images/HPCA2026-WATOS/fig-05.png" alt="图 5：不同并行配置的迭代时间、链路利用情况及流水级内存占用"></p>
+<p>图 5(c) 展示了 Llama-30B 在 4 路张量并行、8 级流水线并行下的内存分布。蓝色表示激活占用，灰色斜纹表示未利用的容量。</p>
+<p>若各级独立依据本地容量选择重计算策略，额外计算就会集中在前级。由此产生的级间执行时间差异会增加流水线气泡，而后级的空闲内存仍未得到利用。</p>
+<h2 id="2-全局重计算调度与检查点放置"><a href="#2-全局重计算调度与检查点放置" class="headerlink" title="2. 全局重计算调度与检查点放置"></a>2. 全局重计算调度与检查点放置</h2><p>WATOS 首先枚举满足面积和 I&#x2F;O 约束的硬件配置，并为每种配置搜索张量并行度和流水线级数。在给定并行配置下，WATOS 采用全局协调的内存高效重计算策略（GCMR）。该策略根据各算子的激活大小和重计算延迟，通过动态规划分配各级内存预算，目标是<strong>最小化各流水级执行时间的最大值</strong>。</p>
+<p>当某一级的检查点存储需求超过本地容量时，WATOS 将部分检查点存入同一晶圆上其他流水级的空闲 DRAM。为控制额外通信开销，放置算法同时考虑流水线通信和检查点传输，按通信量对路径长度加权，并对两类路径共用的链路施加惩罚。</p>
+<p><img data-src="/images/HPCA2026-WATOS/fig-11.png" alt="图 11：八级流水线中两种物理布局的通信路径对比"></p>
+<p>图 11 中，调整流水级布局后，S1–S8 和 S2–S7 两组检查点传输路径均由 6 跳缩短至 4 跳，且不再与流水线通信共用链路。</p>
+<p>在此基础上，WATOS 利用遗传算法联合调整算子重计算策略、流水级配对和物理布局，进一步降低级间负载不均衡与通信竞争带来的开销。</p>
+<h2 id="3-重计算对架构选择的影响"><a href="#3-重计算对架构选择的影响" class="headerlink" title="3. 重计算对架构选择的影响"></a>3. 重计算对架构选择的影响</h2><p>作者基于扩展的 ASTRA-sim 评估了四种晶圆级架构。以 Llama3-70B 为例，未启用重计算时，单裸片 DRAM 容量为 96 GB 的 C4 比 64 GB 的 C2 迭代时间更短。启用重计算后，激活存储需求下降，计算量增加，计算密度更高的 C2 取得了更短的迭代时间。</p>
+<p><img data-src="/images/HPCA2026-WATOS/fig-15.png" alt="图 15：四种晶圆级架构在不同重计算策略下的训练性能"></p>
+<p>图 15(a) 和 (b) 分别对应未启用和启用重计算的情形。折线表示归一化迭代时间，柱形中的斜纹部分表示重计算贡献的吞吐量。</p>
+<h2 id="4-总结"><a href="#4-总结" class="headerlink" title="4. 总结"></a>4. 总结</h2><p>在论文评估的四种架构中，单裸片配备 70 GB DRAM 的 C3 在多种负载下取得了较好的综合性能。<strong>重计算改变了训练对算力和内存容量的相对需求，裸片间互连则决定了利用远端空闲内存的代价。</strong> 因此，评估晶圆级架构时，需要在各候选架构上分别优化训练策略，再比较端到端迭代时间。</p>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><p>Huizheng Wang 等，<a href="https://doi.org/10.1109/HPCA68181.2026.11408457">WATOS，HPCA 2026</a>。图 5、11、15 取自<a href="https://arxiv.org/pdf/2512.12279v1">论文预印本</a>。</p>
+]]></content>
+      <categories>
+        <category>计算机体系结构</category>
+        <category>晶圆级系统</category>
+      </categories>
+      <tags>
+        <tag>论文阅读</tag>
+        <tag>HPCA 2026</tag>
+        <tag>WATOS</tag>
+        <tag>大模型训练</tag>
+        <tag>流水线并行</tag>
+        <tag>激活重计算</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>Si-Kintsugi：按芯片缺陷分布重排计算与通信</title>
     <url>/2026/12/22/MICRO2023-Si-Kintsugi/</url>
     <content><![CDATA[<p>在二维网格上，备用核能补齐核数，却未必能保住原来的邻接关系。假设两个任务原本放在上下相邻的处理单元（PE）上。为跳过一个坏核，其中一个任务向右移了一列，两者之间的通信就从一跳变成了至少两跳。</p>
